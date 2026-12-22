@@ -472,6 +472,46 @@
         <button class="back-btn" id="back-to-home" type="button">← Back to all tools</button>
       </div>
 
+      <!-- 00: ID / AADHAAR TO A4 PDF -->
+      <section id="panel-idprint" class="tool-panel">
+        <div class="panel-header">
+          <div><h2 class="panel-title">ID / Aadhaar to A4 PDF</h2><p class="panel-subtitle">Combine front &amp; back ID photos on one printable A4 page with auto-crop &amp; enhance.</p></div>
+          <span id="idp-count" class="badge">0 photos</span>
+        </div>
+        <div class="card">
+          <div class="dropzone" id="idp-dropzone">
+            <div id="idp-empty-prompt"><div class="dropzone-icon">+</div><div class="dropzone-title">Drop front &amp; back ID photos here</div><div class="dropzone-sub">or click to browse JPG, PNG, or WebP images</div></div>
+            <input type="file" id="idp-input" accept="image/*" multiple hidden />
+            <div id="idp-list" class="thumb-grid" style="display:none; text-align:left;"></div>
+          </div>
+          <div class="msg-bar" id="idp-msg"></div>
+        </div>
+        <div class="card">
+          <div class="controls-grid">
+            <div class="field"><label for="idp-layout">Layout</label><select id="idp-layout"><option value="vertical" selected>Stacked (Top / Bottom)</option><option value="horizontal">Side by Side (Left / Right)</option><option value="grid">2×2 Grid</option></select></div>
+            <div class="field"><label for="idp-card-size">Card Size</label><select id="idp-card-size"><option value="cr80" selected>Standard ID (85.6 × 54 mm)</option><option value="large">Large (120 × 76 mm)</option><option value="fit">Fit to Page</option></select></div>
+            <div class="field"><label for="idp-autocrop">Auto-Crop</label><select id="idp-autocrop"><option value="on" selected>On (Auto Process)</option><option value="off">Off</option></select></div>
+            <div class="field"><label for="idp-enhance">Enhance</label><select id="idp-enhance"><option value="none">Original</option><option value="clean" selected>Clean Scan</option><option value="bw">B&amp;W Crisp</option></select></div>
+            <div class="field"><label for="idp-gap">Gap (mm)</label><input type="number" id="idp-gap" class="input" min="2" max="40" value="10" /></div>
+            <div class="field"><label for="idp-filename">Filename</label><input type="text" id="idp-filename" class="input" value="aadhaar-print-a4" /></div>
+          </div>
+          <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+            <input type="checkbox" id="idp-border" checked /> Show dashed cut border
+          </label>
+        </div>
+        <div class="card">
+          <div class="card-header"><span>A4 Print Preview</span><span class="badge">210 × 297 mm</span></div>
+          <div class="preview-box" style="background:#fff; padding:12px;">
+            <canvas id="idp-preview-canvas" style="border:1px solid var(--border); box-shadow:var(--shadow-sm); max-height:420px;"></canvas>
+          </div>
+        </div>
+        <div class="btn-row" style="justify-content:center;">
+          <button class="btn" id="idp-clear-btn" disabled type="button">Clear All</button>
+          <button class="btn" id="idp-print-btn" disabled type="button">Print A4</button>
+          <button class="btn btn-primary" id="idp-download-btn" disabled type="button">Download Printable A4 PDF</button>
+        </div>
+      </section>
+
       <!-- 01: IMAGE TO PDF -->
       <section id="panel-jpg2pdf" class="tool-panel">
         <div class="panel-header">
@@ -747,7 +787,11 @@
       <section id="panel-pdfrotate" class="tool-panel">
         <div class="panel-header"><div><h2 class="panel-title">Rotate PDF</h2><p class="panel-subtitle">Rotate every page in your PDF permanently.</p></div><span class="badge" id="pr-pagecount">0 pages</span></div>
         <div class="card">
-          <div class="dropzone" id="pr-dropzone"><div id="pr-empty-prompt"><div class="dropzone-icon">↻</div><div class="dropzone-title">Drop a PDF file to rotate</div></div><input type="file" id="pr-input" accept="application/pdf" hidden /></div>
+          <div class="dropzone" id="pr-dropzone">
+            <div id="pr-empty-prompt"><div class="dropzone-icon">↻</div><div class="dropzone-title">Drop a PDF file to rotate</div></div>
+            <input type="file" id="pr-input" accept="application/pdf" hidden />
+            <div id="pr-list" class="thumb-grid" style="display:none; text-align:left;"></div>
+          </div>
           <div class="msg-bar" id="pr-msg"></div>
         </div>
         <div class="card"><div class="controls-grid" style="margin-bottom:0;"><div class="field"><label for="pr-angle">Rotate Clockwise</label><select id="pr-angle"><option value="90" selected>90°</option><option value="180">180°</option><option value="270">270°</option></select></div><div class="field"><label for="pr-filename">Filename</label><input type="text" id="pr-filename" class="input" value="dailytools-rotated" /></div></div></div>
@@ -843,168 +887,135 @@
           <span class="badge" id="psign-page-badge">No file</span>
         </div>
         <div class="card">
-          <div class="card-header">
-            <span>1. Digital Signature Stamp (Exact Format)</span>
-            <span class="badge badge-green">Auto-Saved</span>
-          </div>
-          <div class="controls-grid">
-            <div class="field">
-              <label for="psign-mode">Signature Mode</label>
-              <select id="psign-mode">
-                <option value="stamp" selected>Text Stamp (Exact Format)</option>
-                <option value="draw">Draw / Upload Signature</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="psign-stamp-name">Signer Name (Line 2)</label>
-              <input type="text" id="psign-stamp-name" class="input" value="BIPIN KUMAR SINGH" />
-            </div>
-            <div class="field">
-              <label for="psign-stamp-date">Date (DD-MM-YYYY)</label>
-              <input type="text" id="psign-stamp-date" class="input" />
-            </div>
-            <div class="field">
-              <label for="psign-ink">Ink Color</label>
-              <input type="color" id="psign-ink" class="input" value="#0F172A" style="height:38px; padding:3px;" />
-            </div>
-          </div>
-          <div class="controls-grid">
-            <div class="field"><label for="psign-size">Stamp Width (px)</label><input type="number" id="psign-size" class="input" min="100" max="600" value="245" /></div>
-            <div class="field"><label for="psign-align">Bottom Position</label><select id="psign-align"><option value="right" selected>Bottom Right</option><option value="center">Bottom Center</option><option value="left">Bottom Left</option></select></div>
-            <div class="field"><label for="psign-margin-b">Bottom Margin: <span id="psign-mb-val">34</span>px</label><input type="range" id="psign-margin-b" min="0" max="120" value="34" /></div>
-            <div class="field"><label for="psign-shift-up">Shift Page Up: <span id="psign-shift-val">28</span>px</label><input type="range" id="psign-shift-up" min="0" max="160" value="28" /></div>
-            <div class="field"><label for="psign-pad-l">Left Margin: <span id="psign-pl-val">0</span>px</label><input type="range" id="psign-pad-l" min="0" max="120" value="0" /></div>
-            <div class="field"><label for="psign-pad-r">Right Margin: <span id="psign-pr-val">0</span>px</label><input type="range" id="psign-pad-r" min="0" max="120" value="0" /></div>
-            <div class="field"><label for="psign-shift-x">Sign Shift Left: <span id="psign-sx-val">46</span>px</label><input type="range" id="psign-shift-x" min="-100" max="200" value="46" /></div>
-            <div class="field"><label for="psign-char-space">Char Spacing: <span id="psign-cs-val">0</span>px</label><input type="range" id="psign-char-space" min="-1" max="4" step="0.1" value="0" /></div>
-          </div>
-          <div id="psign-stamp-wrap" style="border:1px solid var(--border); border-radius:10px; padding:14px 16px; background:#fff; color:#0F172A; display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-bottom:12px;">
-            <div style="width:38px; height:38px; border-radius:50%; background:#159B0A; color:#fff; display:grid; place-items:center; font-size:22px; font-weight:800; flex-shrink:0;">✓</div>
-            <div style="font-family:Arial,Helvetica,sans-serif; font-size:12px; line-height:1.08; text-align:left;">
-              <div>This document is digitally signed by-</div>
-              <div id="psign-prev-name">BIPIN KUMAR SINGH</div>
-              <div> I attest to the accuracy of this document.</div>
-              <div id="psign-prev-date">21-12-2026</div>
-            </div>
-          </div>
-          <div id="psign-pad-wrap" style="display:none; margin-bottom:12px;">
-            <canvas id="psign-pad" width="520" height="160" style="width:100%; max-width:520px; border:1px solid var(--border-strong); border-radius:10px; background:#fff; touch-action:none; cursor:crosshair; display:block; margin:0 auto 10px;"></canvas>
-            <div class="btn-row" style="justify-content:center;">
-              <button type="button" class="btn btn-sm" id="psign-clear-pad">Clear Pad</button>
-              <label class="btn btn-sm" style="cursor:pointer;">Upload Signature Image<input type="file" id="psign-img-input" accept="image/*" hidden /></label>
-            </div>
-          </div>
-          <div class="btn-row" style="justify-content:center;">
-            <button type="button" class="btn btn-primary" id="psign-apply-all-btn">✨ Paste on All Pages (1-Click)</button>
-          </div>
-        </div>
-        <div class="card" id="psign-upload-card">
           <div class="dropzone" id="psign-dropzone">
-            <div class="dropzone-icon">✍</div>
-            <div class="dropzone-title">Drop a PDF document here to sign</div>
-            <div class="dropzone-sub">or click to browse a .pdf file</div>
+            <div id="psign-empty-prompt"><div class="dropzone-icon">✍</div><div class="dropzone-title">Drop a PDF file to sign</div></div>
             <input type="file" id="psign-input" accept="application/pdf" hidden />
           </div>
           <div class="msg-bar" id="psign-msg"></div>
         </div>
-        <div class="card" id="psign-workspace" style="display:none;">
-          <div class="card-header">
-            <span>2. Live Preview (Applied to Every Page)</span>
-            <div class="btn-row">
-              <button type="button" class="btn btn-sm" id="psign-prev-btn">‹ Prev</button>
-              <span id="psign-page-ind" style="font-family:var(--font-mono); font-size:12px;">1 / 1</span>
-              <button type="button" class="btn btn-sm" id="psign-next-btn">Next ›</button>
-              <button type="button" class="btn btn-sm btn-danger" id="psign-remove-sig">Remove Sign</button>
-            </div>
-          </div>
-          <div style="overflow:auto; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface-soft); padding:12px; text-align:center;">
-            <canvas id="psign-canvas" style="background:#fff; box-shadow:var(--shadow-md); max-width:100%; height:auto;"></canvas>
-          </div>
-          <div class="msg-bar" id="psign-edit-msg"></div>
-        </div>
         <div class="btn-row" style="justify-content:center;">
-          <button class="btn" id="psign-clear-btn" disabled type="button">Close PDF</button>
-          <button class="btn btn-success" id="psign-save-btn" disabled type="button">Download Signed PDF (All Pages)</button>
+          <button class="btn" id="psign-clear-btn" disabled type="button">Clear</button>
+          <button class="btn btn-primary" id="psign-save-btn" disabled type="button">Sign &amp; Download PDF</button>
         </div>
       </section>
 
-      <!-- 17: ID / AADHAAR TO A4 PDF -->
-      <section id="panel-idprint" class="tool-panel">
+      <!-- LEGAL & TRUST PAGES (Required for AdSense & SEO) -->
+      <section id="panel-about" class="tool-panel">
         <div class="panel-header">
-          <div><h2 class="panel-title">ID / Aadhaar to A4 PDF</h2><p class="panel-subtitle">Combine Front &amp; Back WhatsApp ID photos on one printable A4 sheet with auto-crop.</p></div>
-          <span class="badge" id="idp-count">0 image(s)</span>
+          <div><h2 class="panel-title">About Us</h2><p class="panel-subtitle">Learn more about dailytools and our privacy-first mission.</p></div>
         </div>
         <div class="card">
-          <div class="dropzone" id="idp-dropzone">
-            <div id="idp-empty-prompt"><div class="dropzone-icon">🪪</div><div class="dropzone-title">Drop Aadhaar / PAN / ID photos here</div><div class="dropzone-sub">Select Front &amp; Back (or multiple photos) together</div></div>
-            <input type="file" id="idp-input" accept="image/*" multiple hidden />
-            <div id="idp-list" class="thumb-grid" style="display:none; text-align:left;"></div>
-          </div>
-          <div class="msg-bar" id="idp-msg"></div>
+          <p style="margin-bottom:12px;"><strong>dailytools</strong> is a free, browser-based utility suite created to help students, professionals, and everyday users work with PDF documents and images quickly without installing heavy software.</p>
+          <p style="margin-bottom:12px;">Unlike traditional online converters, dailytools processes every file locally on your own device using modern web technologies. Your documents and photos are never uploaded to any external server, ensuring complete privacy and security.</p>
+          <p style="color:var(--text-muted); font-size:13.5px;">Founded and maintained by Aman Gupta. If you have feedback or feature requests, feel free to reach out through our Contact Us page.</p>
+        </div>
+      </section>
+
+      <section id="panel-contact" class="tool-panel">
+        <div class="panel-header">
+          <div><h2 class="panel-title">Contact Us</h2><p class="panel-subtitle">Questions, bug reports, or suggestions? We would love to hear from you.</p></div>
         </div>
         <div class="card">
-          <div class="controls-grid" style="margin-bottom:0;">
-            <div class="field"><label for="idp-layout">A4 Layout</label><select id="idp-layout"><option value="top-bottom" selected>Top &amp; Bottom</option><option value="side-by-side">Side by Side</option><option value="grid-2x2">2×2 Grid</option></select></div>
-            <div class="field"><label for="idp-card-size">Card Print Size</label><select id="idp-card-size"><option value="cr80" selected>Standard ID (85.6 × 54 mm)</option><option value="large">Large (115 × 72 mm)</option><option value="full">Fit Page Width</option></select></div>
-            <div class="field"><label for="idp-autocrop">Auto-Crop Card</label><select id="idp-autocrop"><option value="on" selected>On (Auto Trim Extra BG)</option><option value="off">Off (Keep Full Photo)</option></select></div>
-            <div class="field"><label for="idp-enhance">Scan Cleanup</label><select id="idp-enhance"><option value="none">Original</option><option value="auto" selected>Auto Bright &amp; Crisp</option><option value="bw">Clean B&amp;W Print</option></select></div>
-            <div class="field"><label for="idp-gap">Gap (mm)</label><input type="number" id="idp-gap" class="input" min="2" max="40" value="10" /></div>
-            <div class="field"><label for="idp-filename">Output Filename</label><input type="text" id="idp-filename" class="input" value="aadhaar-print-a4" /></div>
+          <p style="margin-bottom:14px;">Email us directly at <a href="mailto:contact@dailytools.example.com" style="color:var(--primary); font-weight:600;">contact@dailytools.example.com</a> or send a message using the form below:</p>
+          <div class="controls-grid">
+            <div class="field"><label for="ct-name">Your Name</label><input type="text" id="ct-name" class="input" placeholder="Enter your name" /></div>
+            <div class="field"><label for="ct-email">Email Address</label><input type="email" id="ct-email" class="input" placeholder="you@example.com" /></div>
           </div>
-          <label style="display:inline-flex; align-items:center; gap:8px; margin-top:12px; font-size:13px; font-weight:600; cursor:pointer;"><input type="checkbox" id="idp-border" checked /> Show dashed cut border</label>
+          <div class="field" style="margin-bottom:14px;"><label for="ct-msg">Message</label><textarea id="ct-msg" class="input" rows="4" placeholder="How can we help you?"></textarea></div>
+          <button class="btn btn-primary" id="ct-send-btn" type="button">Send Message</button>
+          <div class="msg-bar" id="ct-status"></div>
+        </div>
+      </section>
+
+      <section id="panel-privacy" class="tool-panel">
+        <div class="panel-header">
+          <div><h2 class="panel-title">Privacy Policy</h2><p class="panel-subtitle">Last updated: December 2026</p></div>
         </div>
         <div class="card">
-          <div class="card-header"><span>Live A4 Print Preview</span></div>
-          <div class="preview-box" style="background:#E2E8F0; min-height:280px;">
-            <canvas id="idp-preview-canvas" style="display:none; background:#fff; box-shadow:var(--shadow-md); max-height:520px; width:auto;"></canvas>
-            <span id="idp-preview-empty" class="empty-state">Upload Front &amp; Back ID photos to preview your A4 sheet.</span>
-          </div>
+          <h3 style="font-size:16px; margin-bottom:6px;">1. Zero File Uploads</h3>
+          <p style="margin-bottom:14px; font-size:13.5px; color:var(--text-muted);">All PDF and image processing tools on dailytools run locally inside your web browser. We do not collect, store, or transmit your uploaded documents or images to any server.</p>
+          <h3 style="font-size:16px; margin-bottom:6px;">2. Cookies &amp; Advertising</h3>
+          <p style="margin-bottom:14px; font-size:13.5px; color:var(--text-muted);">We may use third-party advertising services such as Google AdSense to serve ads when you visit our website. These services may use cookies to display relevant advertisements based on your visits to this and other sites.</p>
+          <h3 style="font-size:16px; margin-bottom:6px;">3. Local Storage</h3>
+          <p style="font-size:13.5px; color:var(--text-muted);">We use your browser's local storage solely to remember preferences such as your selected Light/Dark theme.</p>
         </div>
-        <div class="btn-row" style="justify-content:center;">
-          <button class="btn" id="idp-clear-btn" disabled type="button">Clear All</button>
-          <button class="btn btn-primary" id="idp-print-btn" disabled type="button">🖨️ Print A4 Directly</button>
-          <button class="btn btn-success" id="idp-download-btn" disabled type="button">Download Printable A4 PDF</button>
+      </section>
+
+      <section id="panel-terms" class="tool-panel">
+        <div class="panel-header">
+          <div><h2 class="panel-title">Terms of Service</h2><p class="panel-subtitle">Please read these terms carefully before using dailytools.</p></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:16px; margin-bottom:6px;">1. Use of Tools</h3>
+          <p style="margin-bottom:14px; font-size:13.5px; color:var(--text-muted);">dailytools provides free online PDF and image utilities "as is" for personal and commercial use. You are solely responsible for the files you process using these tools.</p>
+          <h3 style="font-size:16px; margin-bottom:6px;">2. No Warranty</h3>
+          <p style="margin-bottom:14px; font-size:13.5px; color:var(--text-muted);">While we strive to keep every tool accurate and reliable, we recommend keeping a backup of your original documents before editing, compressing, or converting them.</p>
+          <h3 style="font-size:16px; margin-bottom:6px;">3. Updates</h3>
+          <p style="font-size:13.5px; color:var(--text-muted);">We reserve the right to update these terms or modify available tools at any time without prior notice.</p>
         </div>
       </section>
     </div>
   </main>
 
   <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>dailytools</h4>
+        <p style="font-size:13px; color:var(--text-muted);">Free, privacy-first browser-based PDF and image utilities. Zero file uploads.</p>
+      </div>
+      <div class="footer-col">
+        <h4>PDF Tools</h4>
+        <button class="footer-link" data-open="pdfmerge" type="button">Merge PDF</button>
+        <button class="footer-link" data-open="pdfcompress" type="button">Compress PDF</button>
+        <button class="footer-link" data-open="pdfsplit" type="button">Split PDF</button>
+        <button class="footer-link" data-open="pdfrotate" type="button">Rotate PDF</button>
+      </div>
+      <div class="footer-col">
+        <h4>Image &amp; Scan</h4>
+        <button class="footer-link" data-open="compressor" type="button">Image Compressor</button>
+        <button class="footer-link" data-open="imgconvert" type="button">Image Converter</button>
+        <button class="footer-link" data-open="scanner" type="button">Magic Scanner Pro</button>
+        <button class="footer-link" data-open="bgremove" type="button">Remove Background</button>
+      </div>
+      <div class="footer-col">
+        <h4>Company &amp; Legal</h4>
+        <button class="footer-link" data-open="about" type="button">About Us</button>
+        <button class="footer-link" data-open="contact" type="button">Contact Us</button>
+        <button class="footer-link" data-open="privacy" type="button">Privacy Policy</button>
+        <button class="footer-link" data-open="terms" type="button">Terms of Service</button>
+      </div>
+    </div>
     <div class="footer-bottom">
-      <span>dailytools © 2026 — Free PDF &amp; image tools.</span>
-      <span>Built by Aman Gupta</span>
+      <span>&copy; 2026 dailytools. All rights reserved.</span>
+      <span>100% Client-Side &middot; Private &amp; Secure</span>
     </div>
   </footer>
 
   <script>
-    // Configure PDF.js worker
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
-
     const homeView = document.getElementById('home-view');
     const workspaceView = document.getElementById('workspace-view');
 
+    function showMsg(id, text, isError = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.classList.toggle('error', !!isError);
+      el.classList.add('show');
+    }
+    function hideMsg(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('show', 'error');
+    }
     function formatBytes(bytes) {
       if (!bytes) return '0 B';
       const k = 1024, sizes = ['B', 'KB', 'MB', 'GB'];
       const i = Math.floor(Math.log(bytes) / Math.log(k));
       return (bytes / Math.pow(k, i)).toFixed(i ? 1 : 0) + ' ' + sizes[i];
     }
-
-    function showMsg(id, text, isError = false) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = text;
-      el.classList.add('show');
-      el.classList.toggle('error', !!isError);
-    }
-
-    function hideMsg(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('show', 'error');
-    }
-
     function readFileAsDataURL(file) {
       return new Promise((res, rej) => {
         const r = new FileReader();
@@ -1013,6 +1024,216 @@
         r.readAsDataURL(file);
       });
     }
+
+    let prBytes = null;
+    let prPageRotations = [];
+    wireDropzone('pr-dropzone', 'pr-input', async files => {
+      const f = files[0]; if (!f) return;
+      prBytes = await f.arrayBuffer();
+      const pdf = await renderPdfThumbnails(prBytes, 'pr-list', 'pr-empty-prompt', 12);
+      prPageRotations = new Array(pdf.numPages).fill(0);
+      const list = document.getElementById('pr-list');
+      if (list) {
+        list.querySelectorAll('.thumb-card').forEach((card, idx) => {
+          const img = card.querySelector('img');
+          const meta = document.createElement('div');
+          meta.className = 'thumb-meta';
+          meta.innerHTML = `<div class="btn-row" style="justify-content:center;"><button type="button" class="btn btn-sm" data-pr-rot-left="${idx}">↺ -90°</button><button type="button" class="btn btn-sm" data-pr-rot-right="${idx}">↻ +90°</button></div>`;
+          card.appendChild(meta);
+          const updateImg = () => {
+            if (img) img.style.transform = `rotate(${prPageRotations[idx]}deg)`;
+          };
+          meta.querySelector(`[data-pr-rot-left="${idx}"]`).addEventListener('click', e => {
+            e.stopPropagation();
+            prPageRotations[idx] = (prPageRotations[idx] + 270) % 360;
+            updateImg();
+          });
+          meta.querySelector(`[data-pr-rot-right="${idx}"]`).addEventListener('click', e => {
+            e.stopPropagation();
+            prPageRotations[idx] = (prPageRotations[idx] + 90) % 360;
+            updateImg();
+          });
+        });
+      }
+      document.getElementById('pr-pagecount').textContent = `${pdf.numPages} pages`;
+      document.getElementById('pr-clear-btn').disabled = false;
+      document.getElementById('pr-save-btn').disabled = false;
+      showMsg('pr-msg', `Loaded ${f.name} (${pdf.numPages} pages). Use the buttons on each preview to rotate.`);
+    });
+    document.getElementById('pr-clear-btn').addEventListener('click', () => {
+      prBytes = null;
+      prPageRotations = [];
+      const list = document.getElementById('pr-list');
+      if (list) { list.style.display = 'none'; list.innerHTML = ''; }
+      document.getElementById('pr-empty-prompt').style.display = 'block';
+      document.getElementById('pr-pagecount').textContent = '0 pages';
+      document.getElementById('pr-clear-btn').disabled = true;
+      document.getElementById('pr-save-btn').disabled = true;
+      hideMsg('pr-msg');
+    });
+    document.getElementById('pr-save-btn').addEventListener('click', async () => {
+      if (!prBytes) return;
+      const doc = await PDFLib.PDFDocument.load(prBytes.slice(0), { ignoreEncryption: true });
+      const pages = doc.getPages();
+      const globalAngle = +document.getElementById('pr-angle').value || 0;
+      const hasCustom = prPageRotations.some(a => a !== 0);
+      pages.forEach((p, idx) => {
+        const extra = hasCustom ? (prPageRotations[idx] || 0) : globalAngle;
+        const curr = p.getRotation().angle || 0;
+        p.setRotation(PDFLib.degrees((curr + extra) % 360));
+      });
+      const outBytes = await doc.save();
+      triggerDownload(new Blob([outBytes], { type: 'application/pdf' }), (document.getElementById('pr-filename').value.trim() || 'dailytools-rotated') + '.pdf');
+      showMsg('pr-msg', 'Rotated PDF downloaded!');
+    });
+
+    // 05: Magic Scanner Pro
+    let scanImg = null, scanRot = 0, scanFilter = 'magic';
+    function renderScanCanvas() {
+      const sc = document.getElementById('scan-canvas');
+      if (!scanImg || !sc) return;
+      const isSwapped = scanRot === 90 || scanRot === 270;
+      const w = isSwapped ? scanImg.naturalHeight : scanImg.naturalWidth;
+      const h = isSwapped ? scanImg.naturalWidth : scanImg.naturalHeight;
+      sc.width = w;
+      sc.height = h;
+      const ctx = sc.getContext('2d');
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate((scanRot * Math.PI) / 180);
+      ctx.drawImage(scanImg, -scanImg.naturalWidth / 2, -scanImg.naturalHeight / 2);
+      ctx.restore();
+
+      const bright = +document.getElementById('scan-bright').value || 0;
+      const contrast = +document.getElementById('scan-contrast').value || 0;
+      const black = +document.getElementById('scan-black').value || 0;
+      document.getElementById('scan-bright-val').textContent = bright;
+      document.getElementById('scan-contrast-val').textContent = contrast;
+      document.getElementById('scan-black-val').textContent = black;
+
+      if (scanFilter !== 'original' || bright !== 0 || contrast !== 0 || black !== 0) {
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        const cFactor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+        for (let i = 0; i < d.length; i += 4) {
+          let r = d[i], g = d[i + 1], b = d[i + 2];
+          r = cFactor * (r - 128) + 128 + bright;
+          g = cFactor * (g - 128) + 128 + bright;
+          b = cFactor * (b - 128) + 128 + bright;
+          if (scanFilter === 'gray') {
+            const avg = 0.299 * r + 0.587 * g + 0.114 * b;
+            r = g = b = avg;
+          } else if (scanFilter === 'bw') {
+            const avg = 0.299 * r + 0.587 * g + 0.114 * b;
+            const thresh = 140 + (black * 0.4);
+            r = g = b = avg > thresh ? 255 : 0;
+          } else if (scanFilter === 'magic') {
+            const avg = 0.299 * r + 0.587 * g + 0.114 * b;
+            if (avg > 175) { r += 28; g += 28; b += 28; }
+            else if (avg < 120) { r -= black * 0.35; g -= black * 0.35; b -= black * 0.35; }
+          }
+          d[i] = Math.max(0, Math.min(255, r));
+          d[i + 1] = Math.max(0, Math.min(255, g));
+          d[i + 2] = Math.max(0, Math.min(255, b));
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+      sc.style.display = 'block';
+      document.getElementById('scan-empty').style.display = 'none';
+    }
+
+    wireDropzone('scan-dropzone', 'scan-input', async files => {
+      const f = files[0]; if (!f) return;
+      const url = await readFileAsDataURL(f);
+      scanImg = await loadImage(url);
+      scanRot = 0;
+      renderScanCanvas();
+      document.getElementById('scan-dl-jpg-btn').disabled = false;
+      document.getElementById('scan-dl-pdf-btn').disabled = false;
+    });
+
+    document.getElementById('scan-rot-left').addEventListener('click', () => { if (!scanImg) return; scanRot = (scanRot + 270) % 360; renderScanCanvas(); });
+    document.getElementById('scan-rot-right').addEventListener('click', () => { if (!scanImg) return; scanRot = (scanRot + 90) % 360; renderScanCanvas(); });
+    document.getElementById('scan-reset-btn').addEventListener('click', () => {
+      scanRot = 0;
+      scanFilter = 'magic';
+      document.getElementById('scan-bright').value = 15;
+      document.getElementById('scan-contrast').value = 35;
+      document.getElementById('scan-black').value = 0;
+      document.querySelectorAll('#scan-filter-btns button').forEach(b => b.classList.toggle('btn-primary', b.dataset.filter === 'magic'));
+      renderScanCanvas();
+    });
+    document.querySelectorAll('#scan-filter-btns button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        scanFilter = btn.dataset.filter;
+        document.querySelectorAll('#scan-filter-btns button').forEach(b => b.classList.toggle('btn-primary', b === btn));
+        renderScanCanvas();
+      });
+    });
+    ['scan-bright', 'scan-contrast', 'scan-black'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderScanCanvas);
+    });
+    document.getElementById('scan-dl-jpg-btn').addEventListener('click', async () => {
+      const sc = document.getElementById('scan-canvas');
+      if (!scanImg || !sc) return;
+      triggerDownload(await canvasToBlob(sc, 'image/jpeg', 0.92), 'dailytools-scan.jpg');
+    });
+    document.getElementById('scan-dl-pdf-btn').addEventListener('click', () => {
+      const sc = document.getElementById('scan-canvas');
+      if (!scanImg || !sc || !window.jspdf) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: sc.width > sc.height ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
+      const pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
+      const r = Math.min((pw - 16) / sc.width, (ph - 16) / sc.height);
+      const dw = sc.width * r, dh = sc.height * r;
+      doc.addImage(sc.toDataURL('image/jpeg', 0.92), 'JPEG', (pw - dw) / 2, (ph - dh) / 2, dw, dh);
+      doc.save('dailytools-scan.pdf');
+    });
+
+    // 15: Remove PDF Metadata
+    let pmetaBytes = null;
+    wireDropzone('pmeta-dropzone', 'pmeta-input', async files => {
+      const f = files[0]; if (!f) return;
+      pmetaBytes = await f.arrayBuffer();
+      const doc = await PDFLib.PDFDocument.load(pmetaBytes.slice(0), { ignoreEncryption: true });
+      document.getElementById('pmeta-empty-prompt').style.display = 'none';
+      document.getElementById('pmeta-info-wrap').style.display = 'block';
+      document.getElementById('pmeta-badge').textContent = `${doc.getPageCount()} pages`;
+      const meta = [
+        ['Title', doc.getTitle() || 'None'],
+        ['Author', doc.getAuthor() || 'None'],
+        ['Subject', doc.getSubject() || 'None'],
+        ['Creator', doc.getCreator() || 'None'],
+        ['Producer', doc.getProducer() || 'None']
+      ];
+      document.getElementById('pmeta-stats').innerHTML = meta.map(([k, v]) => `<div class="stat-cell"><div class="stat-label">${k}</div><div class="stat-val">${v}</div></div>`).join('');
+      document.getElementById('pmeta-clear-btn').disabled = false;
+      document.getElementById('pmeta-save-btn').disabled = false;
+      showMsg('pmeta-msg', `Loaded ${f.name} (${formatBytes(f.size)})`);
+    });
+    document.getElementById('pmeta-clear-btn').addEventListener('click', () => {
+      pmetaBytes = null;
+      document.getElementById('pmeta-info-wrap').style.display = 'none';
+      document.getElementById('pmeta-empty-prompt').style.display = 'block';
+      document.getElementById('pmeta-stats').innerHTML = '';
+      document.getElementById('pmeta-badge').textContent = 'No file';
+      document.getElementById('pmeta-clear-btn').disabled = true;
+      document.getElementById('pmeta-save-btn').disabled = true;
+      hideMsg('pmeta-msg');
+    });
+    document.getElementById('pmeta-save-btn').addEventListener('click', async () => {
+      if (!pmetaBytes) return;
+      const doc = await PDFLib.PDFDocument.load(pmetaBytes.slice(0), { ignoreEncryption: true });
+      doc.setTitle('');
+      doc.setAuthor('');
+      doc.setSubject('');
+      doc.setKeywords([]);
+      doc.setCreator('');
+      doc.setProducer('');
+      const cleanBytes = await doc.save();
+      triggerDownload(new Blob([cleanBytes], { type: 'application/pdf' }), (document.getElementById('pmeta-filename').value.trim() || 'dailytools-clean') + '.pdf');
+      showMsg('pmeta-msg', 'Metadata stripped and clean PDF downloaded!');
+    });
 
     function loadImage(src) {
       return new Promise((res, rej) => {
@@ -1584,21 +1805,18 @@
             if (!selectedCard) {
               selectedCard = card;
               card.style.outline = '2px solid var(--primary)';
-              showMsg('porg-msg', 'Ab dusre page par tap/click karein swap karne ke liye.');
             } else if (selectedCard === card) {
-              selectedCard.style.outline = '';
+              card.style.outline = '';
               selectedCard = null;
-              showMsg('porg-msg', `Loaded ${f.name} (${pdf.numPages} pages). Drag or tap 2 pages to reorder.`);
             } else {
-              const parent = list;
-              const temp = document.createElement('span');
-              parent.insertBefore(temp, selectedCard);
-              parent.insertBefore(selectedCard, card);
-              parent.insertBefore(card, temp);
-              temp.remove();
+              const all = Array.from(list.children);
+              const fromIdx = all.indexOf(selectedCard);
+              const toIdx = all.indexOf(card);
+              if (fromIdx < toIdx) list.insertBefore(selectedCard, card.nextSibling);
+              else list.insertBefore(selectedCard, card);
               selectedCard.style.outline = '';
               selectedCard = null;
-              showMsg('porg-msg', 'Pages swap ho gaye!');
+              showMsg('porg-msg', 'Pages reordered!');
             }
           });
         });
@@ -1606,8 +1824,9 @@
       document.getElementById('porg-pagecount').textContent = `${pdf.numPages} pages`;
       document.getElementById('porg-clear-btn').disabled = false;
       document.getElementById('porg-save-btn').disabled = false;
-      showMsg('porg-msg', `Loaded ${f.name} (${pdf.numPages} pages). Drag or tap 2 pages to reorder.`);
+      showMsg('porg-msg', `Loaded ${f.name} (${pdf.numPages} pages). Drag or tap pages to reorder.`);
     });
+
     document.getElementById('porg-clear-btn').addEventListener('click', () => {
       document.getElementById('porg-list').style.display = 'none';
       document.getElementById('porg-list').innerHTML = '';
@@ -1618,300 +1837,85 @@
       hideMsg('porg-msg');
     });
 
-    wireDropzone('punl-dropzone', 'punl-input', async files => {
-      const f = files[0]; if (!f) return;
-      document.getElementById('punl-clear-btn').disabled = false;
-      document.getElementById('punl-save-btn').disabled = false;
-      showMsg('punl-msg', `Loaded ${f.name} (${formatBytes(f.size)})`);
-    });
-    document.getElementById('punl-clear-btn').addEventListener('click', () => {
-      document.getElementById('punl-pass').value = '';
-      document.getElementById('punl-clear-btn').disabled = true;
-      document.getElementById('punl-save-btn').disabled = true;
-      hideMsg('punl-msg');
-    });
-
-    wireDropzone('pr-dropzone', 'pr-input', async files => {
-      const f = files[0]; if (!f) return;
-      const bytes = await f.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
-      document.getElementById('pr-pagecount').textContent = `${pdf.numPages} pages`;
-      document.getElementById('pr-clear-btn').disabled = false;
-      document.getElementById('pr-save-btn').disabled = false;
-      showMsg('pr-msg', `Loaded ${f.name} (${pdf.numPages} pages)`);
-    });
-    document.getElementById('pr-clear-btn').addEventListener('click', () => {
-      document.getElementById('pr-pagecount').textContent = '0 pages';
-      document.getElementById('pr-clear-btn').disabled = true;
-      document.getElementById('pr-save-btn').disabled = true;
-      hideMsg('pr-msg');
-    });
-
-    wireDropzone('pe-dropzone', 'pe-input', async files => {
-      const f = files[0]; if (!f) return;
-      document.getElementById('pe-clear-btn').disabled = false;
-      document.getElementById('pe-save-btn').disabled = false;
-      showMsg('pe-msg', `Loaded ${f.name} (${formatBytes(f.size)})`);
-    });
-    document.getElementById('pe-clear-btn').addEventListener('click', () => {
-      document.getElementById('pe-clear-btn').disabled = true;
-      document.getElementById('pe-save-btn').disabled = true;
-      hideMsg('pe-msg');
-    });
-
-    wireDropzone('pspl-dropzone', 'pspl-input', async files => {
-      const f = files[0]; if (!f) return;
-      const bytes = await f.arrayBuffer();
-      const pdf = await renderPdfThumbnails(bytes, 'pspl-list', 'pspl-empty-prompt', 20);
-      document.getElementById('pspl-pagecount').textContent = `${pdf.numPages} pages`;
-      document.getElementById('pspl-clear-btn').disabled = false;
-      document.getElementById('pspl-extract-btn').disabled = false;
-      document.getElementById('pspl-all-btn').disabled = false;
-      showMsg('pspl-msg', `Loaded ${f.name} (${pdf.numPages} pages)`);
-    });
-    document.getElementById('pspl-clear-btn').addEventListener('click', () => {
-      document.getElementById('pspl-list').style.display = 'none';
-      document.getElementById('pspl-list').innerHTML = '';
-      document.getElementById('pspl-empty-prompt').style.display = 'block';
-      document.getElementById('pspl-range').value = '';
-      document.getElementById('pspl-pagecount').textContent = '0 pages';
-      document.getElementById('pspl-clear-btn').disabled = true;
-      document.getElementById('pspl-extract-btn').disabled = true;
-      document.getElementById('pspl-all-btn').disabled = true;
-      hideMsg('pspl-msg');
-    });
-
-    function openTool(toolId) {
-      resetAllTools();
-      homeView.style.display = 'none';
-      workspaceView.classList.add('active');
-      document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
-      const panel = document.getElementById('panel-' + toolId);
-      if (panel) panel.classList.add('active');
-      document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l.dataset.open === toolId));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function showHome() {
-      resetAllTools();
-      homeView.style.display = 'block';
-      workspaceView.classList.remove('active');
-      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-      document.getElementById('nav-all-btn').classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    document.getElementById('nav-home-brand').addEventListener('click', showHome);
-    document.getElementById('nav-all-btn').addEventListener('click', showHome);
-    document.getElementById('back-to-home').addEventListener('click', showHome);
-    document.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => openTool(el.dataset.open)));
-
-    // Secret shortcut to open hidden Sign PDF tool
-    // 1. Desktop: Ctrl + Shift + Alt + S
-    document.addEventListener('keydown', (e) => {
-      if (e.ctrlKey && e.shiftKey && e.altKey && e.key.toLowerCase() === 's') {
-        e.preventDefault();
-        openTool('pdfsign');
-      }
-    });
-    // 2. Mobile / Desktop: 5 quick taps on the top-left dailytools logo
-    let secretSignTaps = 0;
-    let secretSignTimer = null;
-    document.getElementById('nav-home-brand').addEventListener('click', () => {
-      secretSignTaps++;
-      clearTimeout(secretSignTimer);
-      secretSignTimer = setTimeout(() => { secretSignTaps = 0; }, 1200);
-      if (secretSignTaps >= 5) {
-        secretSignTaps = 0;
-        openTool('pdfsign');
-      }
-    });
-
-    // 17: ID / Aadhaar to A4 PDF helpers
     const idpItems = [];
-
-    function processIdpImage(img, rot = 0, autoCrop = 'on', enhance = 'auto') {
-      const c = document.createElement('canvas');
-      const isSwapped = (rot === 90 || rot === 270);
-      const sw = isSwapped ? img.naturalHeight : img.naturalWidth;
-      const sh = isSwapped ? img.naturalWidth : img.naturalHeight;
-      c.width = sw;
-      c.height = sh;
-      const ctx = c.getContext('2d');
-      ctx.translate(sw / 2, sh / 2);
-      ctx.rotate((rot * Math.PI) / 180);
-      ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-
-      // Center-out smart auto-crop for Aadhaar / PAN / ID cards
-      let finalCanvas = c;
-      if (autoCrop === 'on' && sw > 80 && sh > 80) {
-        const s = Math.min(1, 400 / Math.max(sw, sh));
-        const dw = Math.max(40, Math.round(sw * s));
-        const dh = Math.max(40, Math.round(sh * s));
-        const tmp = document.createElement('canvas');
-        tmp.width = dw; tmp.height = dh;
-        const tctx = tmp.getContext('2d');
-        tctx.drawImage(c, 0, 0, dw, dh);
-        const data = tctx.getImageData(0, 0, dw, dh).data;
-
-        const lumAt = (x, y) => {
-          const idx = (y * dw + x) * 4;
-          return 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
-        };
-        const satAt = (x, y) => {
-          const idx = (y * dw + x) * 4;
-          const mx = Math.max(data[idx], data[idx + 1], data[idx + 2]);
-          const mn = Math.min(data[idx], data[idx + 1], data[idx + 2]);
-          return mx - mn;
-        };
-
-        // Sample average color/luminance from the center (where the card usually sits)
-        let cr = 0, cg = 0, cb = 0, cCount = 0;
-        const x0 = Math.floor(dw * 0.3), x1 = Math.floor(dw * 0.7);
-        const y0 = Math.floor(dh * 0.35), y1 = Math.floor(dh * 0.65);
-        for (let y = y0; y < y1; y += 2) {
-          for (let x = x0; x < x1; x += 2) {
-            const idx = (y * dw + x) * 4;
-            cr += data[idx]; cg += data[idx + 1]; cb += data[idx + 2]; cCount++;
-          }
-        }
-        cr /= cCount; cg /= cCount; cb /= cCount;
-        const cLum = 0.299 * cr + 0.587 * cg + 0.114 * cb;
-
-        // Check row/col density matching the card (brighter white Aadhaar or saturated blue PAN)
-        const isCardPixel = (x, y) => {
-          const idx = (y * dw + x) * 4;
-          const r = data[idx], g = data[idx + 1], b = data[idx + 2];
-          const dist = Math.hypot(r - cr, g - cg, b - cb);
-          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-          const blueCard = (b > r + 20 && b > 120);
-          return dist < 72 || (lum > cLum - 40 && lum > 135) || (satAt(x, y) > 45 && blueCard);
-        };
-
-        const rowFrac = new Float32Array(dh);
-        for (let y = 0; y < dh; y++) {
-          let hits = 0;
-          for (let x = Math.floor(dw * 0.1); x < Math.floor(dw * 0.9); x += 2) {
-            if (isCardPixel(x, y)) hits++;
-          }
-          rowFrac[y] = hits / ((dw * 0.8) / 2);
-        }
-
-        const midY = Math.floor(dh / 2);
-        let top = 0, bottom = dh - 1;
-        for (let y = midY; y >= 0; y--) {
-          if (rowFrac[y] < 0.28) { top = y; break; }
-        }
-        for (let y = midY; y < dh; y++) {
-          if (rowFrac[y] < 0.28) { bottom = y; break; }
-        }
-
-        const colFrac = new Float32Array(dw);
-        for (let x = 0; x < dw; x++) {
-          let hits = 0;
-          for (let y = top; y <= bottom; y += 2) {
-            if (isCardPixel(x, y)) hits++;
-          }
-          colFrac[x] = hits / (Math.max(1, bottom - top + 1) / 2);
-        }
-
-        const midX = Math.floor(dw / 2);
-        let left = 0, right = dw - 1;
-        for (let x = midX; x >= 0; x--) {
-          if (colFrac[x] < 0.28) { left = x; break; }
-        }
-        for (let x = midX; x < dw; x++) {
-          if (colFrac[x] < 0.28) { right = x; break; }
-        }
-
-        const pad = 4;
-        top = Math.max(0, top - pad);
-        bottom = Math.min(dh - 1, bottom + pad);
-        left = Math.max(0, left - pad);
-        right = Math.min(dw - 1, right + pad);
-
-        const cw = right - left + 1;
-        const ch = bottom - top + 1;
-        // Only apply crop if it found a meaningful card region
-        if (cw > dw * 0.25 && ch > dh * 0.18 && (cw < dw * 0.96 || ch < dh * 0.96)) {
-          const sx = Math.floor((left / dw) * sw);
-          const sy = Math.floor((top / dh) * sh);
-          const cropW = Math.min(sw - sx, Math.floor((cw / dw) * sw));
-          const cropH = Math.min(sh - sy, Math.floor((ch / dh) * sh));
-          const cropped = document.createElement('canvas');
-          cropped.width = cropW;
-          cropped.height = cropH;
-          cropped.getContext('2d').drawImage(c, sx, sy, cropW, cropH, 0, 0, cropW, cropH);
-          finalCanvas = cropped;
-        }
-      }
-
-      const fctx = finalCanvas.getContext('2d');
-      if (enhance === 'auto') {
-        fctx.filter = 'contrast(1.12) brightness(1.06)';
-        fctx.drawImage(finalCanvas, 0, 0);
-        fctx.filter = 'none';
-      } else if (enhance === 'bw') {
-        fctx.filter = 'grayscale(1) contrast(1.4) brightness(1.1)';
-        fctx.drawImage(finalCanvas, 0, 0);
-        fctx.filter = 'none';
-      }
-      return finalCanvas;
-    }
-
     function getIdpSlotRects(layout, cardSize, gap, count) {
-      const pw = 210, ph = 297, margin = 12;
+      const pw = 210, ph = 297;
       let cw = 85.6, ch = 54;
-      if (cardSize === 'large') { cw = 115; ch = 72; }
-      else if (cardSize === 'full') { cw = pw - margin * 2; ch = cw * 0.63; }
+      if (cardSize === 'large') { cw = 120; ch = 76; }
+      else if (cardSize === 'fit') { cw = layout === 'horizontal' ? (pw - 24 - gap) / 2 : 170; ch = cw * 0.63; }
       const rects = [];
-      if (layout === 'side-by-side') {
+      if (layout === 'horizontal') {
         const startX = (pw - (cw * 2 + gap)) / 2;
-        const startY = margin + 10;
         for (let i = 0; i < count; i++) {
           const col = i % 2, row = Math.floor(i / 2);
-          rects.push({ x: Math.max(margin, startX) + col * (cw + gap), y: startY + row * (ch + gap), w: cw, h: ch });
+          rects.push({ x: startX + col * (cw + gap), y: 20 + row * (ch + gap), w: cw, h: ch });
         }
-      } else if (layout === 'grid-2x2') {
-        const gw = (pw - margin * 2 - gap) / 2;
-        const gh = gw * 0.63;
-        for (let i = 0; i < Math.min(count, 4); i++) {
+      } else if (layout === 'grid') {
+        const gw = Math.min(cw, (pw - 24 - gap) / 2), gh = gw * (ch / cw);
+        const startX = (pw - (gw * 2 + gap)) / 2;
+        for (let i = 0; i < count; i++) {
           const col = i % 2, row = Math.floor(i / 2);
-          rects.push({ x: margin + col * (gw + gap), y: margin + 10 + row * (gh + gap), w: gw, h: gh });
+          rects.push({ x: startX + col * (gw + gap), y: 20 + row * (gh + gap), w: gw, h: gh });
         }
       } else {
-        const x = (pw - cw) / 2;
-        let y = margin + 10;
+        const startX = (pw - cw) / 2;
         for (let i = 0; i < count; i++) {
-          rects.push({ x, y, w: cw, h: ch });
-          y += ch + gap;
+          rects.push({ x: startX, y: 20 + i * (ch + gap), w: cw, h: ch });
         }
       }
       return rects;
     }
 
+    function processIdpImage(img, rot, autoCrop, enhance) {
+      const isSwap = rot === 90 || rot === 270;
+      const w = isSwap ? img.naturalHeight : img.naturalWidth;
+      const h = isSwap ? img.naturalWidth : img.naturalHeight;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, w, h);
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+      ctx.restore();
+
+      if (enhance !== 'none') {
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          let r = d[i], g = d[i + 1], b = d[i + 2];
+          if (enhance === 'bw') {
+            const avg = 0.299 * r + 0.587 * g + 0.114 * b;
+            r = g = b = avg > 150 ? 255 : 0;
+          } else {
+            r = Math.min(255, Math.max(0, (r - 128) * 1.18 + 136));
+            g = Math.min(255, Math.max(0, (g - 128) * 1.18 + 136));
+            b = Math.min(255, Math.max(0, (b - 128) * 1.18 + 136));
+          }
+          d[i] = r; d[i + 1] = g; d[i + 2] = b;
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+      return c;
+    }
+
     function renderIdpPreview() {
       const canvas = document.getElementById('idp-preview-canvas');
-      const empty = document.getElementById('idp-preview-empty');
-      if (!canvas || !empty) return;
-      if (!idpItems.length) {
-        canvas.style.display = 'none';
-        empty.style.display = 'block';
-        return;
-      }
+      if (!canvas) return;
+      const scale = 3;
+      canvas.width = 210 * scale;
+      canvas.height = 297 * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       const layout = document.getElementById('idp-layout').value;
       const cardSize = document.getElementById('idp-card-size').value;
       const autoCrop = document.getElementById('idp-autocrop').value;
       const enhance = document.getElementById('idp-enhance').value;
       const gap = Math.max(2, +document.getElementById('idp-gap').value || 10);
       const drawBorder = document.getElementById('idp-border').checked;
-      const scale = 4;
-      canvas.width = 210 * scale;
-      canvas.height = 297 * scale;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
       const rects = getIdpSlotRects(layout, cardSize, gap, idpItems.length);
       idpItems.forEach((it, i) => {
         const slot = rects[i];
@@ -1923,56 +1927,60 @@
         if (drawBorder) {
           ctx.save();
           ctx.strokeStyle = '#94A3B8';
-          ctx.setLineDash([8, 8]);
-          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 6]);
+          ctx.lineWidth = 1.5;
           ctx.strokeRect(slot.x * scale, slot.y * scale, slot.w * scale, slot.h * scale);
           ctx.restore();
         }
       });
-      empty.style.display = 'none';
-      canvas.style.display = 'block';
     }
 
     function renderIdpList() {
       const list = document.getElementById('idp-list');
-      document.getElementById('idp-count').textContent = `${idpItems.length} image(s)`;
+      const empty = document.getElementById('idp-empty-prompt');
+      document.getElementById('idp-count').textContent = `${idpItems.length} photo${idpItems.length === 1 ? '' : 's'}`;
       document.getElementById('idp-clear-btn').disabled = !idpItems.length;
       document.getElementById('idp-print-btn').disabled = !idpItems.length;
       document.getElementById('idp-download-btn').disabled = !idpItems.length;
       if (!idpItems.length) {
-        list.style.display = 'none';
-        document.getElementById('idp-empty-prompt').style.display = 'block';
-        list.innerHTML = '';
+        if (list) { list.style.display = 'none'; list.innerHTML = ''; }
+        if (empty) empty.style.display = 'block';
         renderIdpPreview();
         return;
       }
-      document.getElementById('idp-empty-prompt').style.display = 'none';
-      list.style.display = 'grid';
-      list.innerHTML = idpItems.map((it, i) => `
-        <div class="thumb-card">
-          <div class="thumb-img-wrap">
-            <span class="thumb-index">${i === 0 ? 'Front' : i === 1 ? 'Back' : 'Card ' + (i + 1)}</span>
-            <img src="${it.dataUrl}" alt="${it.name}" style="transform:rotate(${it.rot}deg);" />
-          </div>
-          <div class="thumb-meta">
-            <span class="thumb-name">${it.name}</span>
-            <div class="btn-row">
-              <button type="button" class="btn btn-sm" data-idp-rot="${i}">↻ 90°</button>
-              <button type="button" class="btn btn-sm btn-danger" data-idp-rm="${i}">Remove</button>
+      if (empty) empty.style.display = 'none';
+      if (list) {
+        list.style.display = 'grid';
+        list.innerHTML = idpItems.map((it, i) => `
+          <div class="thumb-card">
+            <div class="thumb-img-wrap">
+              <span class="thumb-index">${i + 1}</span>
+              <img src="${it.dataUrl}" alt="${it.name}" style="transform:rotate(${it.rot}deg);" />
             </div>
-          </div>
-        </div>`).join('');
-      list.querySelectorAll('[data-idp-rot]').forEach(b => b.addEventListener('click', e => {
-        e.stopPropagation();
-        const it = idpItems[+b.dataset.idpRot];
-        it.rot = (it.rot + 90) % 360;
-        renderIdpList();
-      }));
-      list.querySelectorAll('[data-idp-rm]').forEach(b => b.addEventListener('click', e => {
-        e.stopPropagation();
-        idpItems.splice(+b.dataset.idpRm, 1);
-        renderIdpList();
-      }));
+            <div class="thumb-meta">
+              <span class="thumb-name">${it.name}</span>
+              <div class="btn-row">
+                <button type="button" class="btn btn-sm" data-idp-rot="${i}">↻ 90°</button>
+                <button type="button" class="btn btn-sm btn-danger" data-idp-del="${i}">×</button>
+              </div>
+            </div>
+          </div>`).join('');
+        list.querySelectorAll('[data-idp-rot]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const idx = +btn.dataset.idpRot;
+            idpItems[idx].rot = (idpItems[idx].rot + 90) % 360;
+            renderIdpList();
+          });
+        });
+        list.querySelectorAll('[data-idp-del]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            idpItems.splice(+btn.dataset.idpDel, 1);
+            renderIdpList();
+          });
+        });
+      }
       renderIdpPreview();
     }
 
@@ -2069,6 +2077,64 @@
       setTheme(localStorage.getItem('dailytools-theme') || 'light');
       btn.addEventListener('click', () => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
     })();
+
+    // Navigation: openTool & goHome
+    function openTool(id) {
+      if (homeView) homeView.style.display = 'none';
+      if (workspaceView) workspaceView.classList.add('active');
+      document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+      const panel = document.getElementById('panel-' + id);
+      if (panel) panel.classList.add('active');
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l.dataset.open === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      if (workspaceView) workspaceView.classList.remove('active');
+      if (homeView) homeView.style.display = 'block';
+      document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l.id === 'nav-all-btn'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('[data-open]').forEach(el => {
+      el.addEventListener('click', () => openTool(el.dataset.open));
+    });
+    const backHomeBtn = document.getElementById('back-to-home');
+    if (backHomeBtn) backHomeBtn.addEventListener('click', goHome);
+    const navAllBtn = document.getElementById('nav-all-btn');
+    if (navAllBtn) navAllBtn.addEventListener('click', goHome);
+    const navHomeBrand = document.getElementById('nav-home-brand');
+    if (navHomeBrand) navHomeBrand.addEventListener('click', goHome);
+
+    // Home Category Filters
+    document.querySelectorAll('#cat-filters .filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        const cat = pill.dataset.cat;
+        document.querySelectorAll('#cat-filters .filter-pill').forEach(p => p.classList.toggle('active', p === pill));
+        document.querySelectorAll('#tool-directory .tool-card').forEach(card => {
+          card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'flex' : 'none';
+        });
+      });
+    });
+
+    // Contact Form
+    const ctSendBtn = document.getElementById('ct-send-btn');
+    if (ctSendBtn) {
+      ctSendBtn.addEventListener('click', () => {
+        const name = (document.getElementById('ct-name').value || '').trim();
+        const email = (document.getElementById('ct-email').value || '').trim();
+        const msg = (document.getElementById('ct-msg').value || '').trim();
+        if (!name || !email || !msg) {
+          showMsg('ct-status', 'Please fill in your name, email, and message.', true);
+          return;
+        }
+        showMsg('ct-status', 'Thank you! Your message has been received.');
+        document.getElementById('ct-name').value = '';
+        document.getElementById('ct-email').value = '';
+        document.getElementById('ct-msg').value = '';
+      });
+    }
   </script>
 </body>
 </html>
