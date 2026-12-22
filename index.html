@@ -232,6 +232,24 @@
     }
     .dropzone-title { font-weight: 700; font-size: 15px; color: var(--text); margin-bottom: 4px; }
     .dropzone-sub { font-size: 13px; color: var(--text-muted); }
+    .dz-add-more-btn {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1.5px dashed var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .dz-add-more-btn:hover { transform: scale(1.06); background: var(--primary); color: #fff; border-style: solid; }
 
     /* Universal Upload Progress Bar */
     .upload-progress { display: none; margin-top: 12px; }
@@ -274,6 +292,9 @@
     .thumb-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; }
     .thumb-card.dragging { opacity: 0.45; }
     .thumb-card.drag-over { border-color: var(--primary); }
+    .thumb-card.prmv-selected { border: 2px solid var(--rose); background: var(--rose-soft); }
+    .thumb-card.prmv-selected .thumb-index { background: var(--rose); }
+    .thumb-card.prmv-selected img { opacity: 0.55; }
     .thumb-img-wrap {
       position: relative; height: 170px; background: #F1F5F9;
       display: flex; align-items: center; justify-content: center; padding: 10px;
@@ -802,131 +823,105 @@
 
       <!-- 15: REMOVE PDF METADATA -->
       <section id="panel-pdfmetadata" class="tool-panel">
-        <div class="panel-header"><div><h2 class="panel-title">Remove PDF Metadata</h2><p class="panel-subtitle">Inspect and strip hidden Title, Author, Creator, and Producer fields.</p></div><span class="badge" id="pmeta-badge">No file</span></div>
+        <div class="panel-header"><div><h2 class="panel-title">Remove PDF Metadata</h2><p class="panel-subtitle">View and strip hidden Title, Author, Creator, and Producer info.</p></div><span class="badge" id="pmeta-badge">No file</span></div>
         <div class="card">
           <div class="dropzone" id="pmeta-dropzone">
-            <div id="pmeta-empty-prompt"><div class="dropzone-icon">🛡</div><div class="dropzone-title">Drop a PDF file to inspect &amp; clean metadata</div></div>
+            <div id="pmeta-empty-prompt"><div class="dropzone-icon">🧹</div><div class="dropzone-title">Drop a PDF file here to inspect metadata</div></div>
             <input type="file" id="pmeta-input" accept="application/pdf" hidden />
             <div id="pmeta-info-wrap" style="display:none; text-align:left;"><div class="stat-bar" id="pmeta-stats"></div></div>
           </div>
           <div class="msg-bar" id="pmeta-msg"></div>
         </div>
-        <div class="card"><div class="field"><label for="pmeta-filename">Output Filename</label><input type="text" id="pmeta-filename" class="input" value="dailytools-clean-metadata" /></div></div>
-        <div class="btn-row" style="justify-content:center;"><button class="btn" id="pmeta-clear-btn" disabled type="button">Clear</button><button class="btn btn-success" id="pmeta-save-btn" disabled type="button">Remove Metadata &amp; Download</button></div>
+        <div class="card"><div class="controls-grid" style="margin-bottom:0;"><div class="field"><label for="pmeta-filename">Output Filename</label><input type="text" id="pmeta-filename" class="input" value="dailytools-clean" /></div></div></div>
+        <div class="btn-row" style="justify-content:center;"><button class="btn" id="pmeta-clear-btn" disabled type="button">Clear</button><button class="btn btn-primary" id="pmeta-save-btn" disabled type="button">Strip Metadata &amp; Download</button></div>
       </section>
 
-      <!-- 16: SIGN PDF -->
+      <!-- 16: SIGN PDF (Hidden tool — open via Ctrl+Shift+Alt+S or 5 taps on logo) -->
       <section id="panel-pdfsign" class="tool-panel">
         <div class="panel-header">
-          <div>
-            <h2 class="panel-title">Sign PDF</h2>
-            <p class="panel-subtitle">Save your signature once and auto-paste it at the bottom of every page in one click.</p>
-          </div>
+          <div><h2 class="panel-title">Sign PDF</h2><p class="panel-subtitle">Save your signature once and auto-paste it at the bottom of every page in one click.</p></div>
           <span class="badge" id="psign-page-badge">No file</span>
         </div>
-
+        <div class="card">
+          <div class="card-header">
+            <span>1. Digital Signature Stamp (Exact Format)</span>
+            <span class="badge badge-green">Auto-Saved</span>
+          </div>
+          <div class="controls-grid">
+            <div class="field">
+              <label for="psign-mode">Signature Mode</label>
+              <select id="psign-mode">
+                <option value="stamp" selected>Text Stamp (Exact Format)</option>
+                <option value="draw">Draw / Upload Signature</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="psign-stamp-name">Signer Name (Line 2)</label>
+              <input type="text" id="psign-stamp-name" class="input" value="BIPIN KUMAR SINGH" />
+            </div>
+            <div class="field">
+              <label for="psign-stamp-date">Date (DD-MM-YYYY)</label>
+              <input type="text" id="psign-stamp-date" class="input" />
+            </div>
+            <div class="field">
+              <label for="psign-ink">Ink Color</label>
+              <input type="color" id="psign-ink" class="input" value="#0F172A" style="height:38px; padding:3px;" />
+            </div>
+          </div>
+          <div class="controls-grid">
+            <div class="field"><label for="psign-size">Stamp Width (px)</label><input type="number" id="psign-size" class="input" min="100" max="600" value="245" /></div>
+            <div class="field"><label for="psign-align">Bottom Position</label><select id="psign-align"><option value="right" selected>Bottom Right</option><option value="center">Bottom Center</option><option value="left">Bottom Left</option></select></div>
+            <div class="field"><label for="psign-margin-b">Bottom Margin: <span id="psign-mb-val">34</span>px</label><input type="range" id="psign-margin-b" min="0" max="120" value="34" /></div>
+            <div class="field"><label for="psign-shift-up">Shift Page Up: <span id="psign-shift-val">28</span>px</label><input type="range" id="psign-shift-up" min="0" max="160" value="28" /></div>
+            <div class="field"><label for="psign-pad-l">Left Margin: <span id="psign-pl-val">0</span>px</label><input type="range" id="psign-pad-l" min="0" max="120" value="0" /></div>
+            <div class="field"><label for="psign-pad-r">Right Margin: <span id="psign-pr-val">0</span>px</label><input type="range" id="psign-pad-r" min="0" max="120" value="0" /></div>
+            <div class="field"><label for="psign-shift-x">Sign Shift Left: <span id="psign-sx-val">46</span>px</label><input type="range" id="psign-shift-x" min="-100" max="200" value="46" /></div>
+            <div class="field"><label for="psign-char-space">Char Spacing: <span id="psign-cs-val">0</span>px</label><input type="range" id="psign-char-space" min="-1" max="4" step="0.1" value="0" /></div>
+          </div>
+          <div id="psign-stamp-wrap" style="border:1px solid var(--border); border-radius:10px; padding:14px 16px; background:#fff; color:#0F172A; display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-bottom:12px;">
+            <div style="width:38px; height:38px; border-radius:50%; background:#159B0A; color:#fff; display:grid; place-items:center; font-size:22px; font-weight:800; flex-shrink:0;">✓</div>
+            <div style="font-family:Arial,Helvetica,sans-serif; font-size:12px; line-height:1.08; text-align:left;">
+              <div>This document is digitally signed by-</div>
+              <div id="psign-prev-name">BIPIN KUMAR SINGH</div>
+              <div> I attest to the accuracy of this document.</div>
+              <div id="psign-prev-date">21-12-2026</div>
+            </div>
+          </div>
+          <div id="psign-pad-wrap" style="display:none; margin-bottom:12px;">
+            <canvas id="psign-pad" width="520" height="160" style="width:100%; max-width:520px; border:1px solid var(--border-strong); border-radius:10px; background:#fff; touch-action:none; cursor:crosshair; display:block; margin:0 auto 10px;"></canvas>
+            <div class="btn-row" style="justify-content:center;">
+              <button type="button" class="btn btn-sm" id="psign-clear-pad">Clear Pad</button>
+              <label class="btn btn-sm" style="cursor:pointer;">Upload Signature Image<input type="file" id="psign-img-input" accept="image/*" hidden /></label>
+            </div>
+          </div>
+          <div class="btn-row" style="justify-content:center;">
+            <button type="button" class="btn btn-primary" id="psign-apply-all-btn">✨ Paste on All Pages (1-Click)</button>
+          </div>
+        </div>
         <div class="card" id="psign-upload-card">
           <div class="dropzone" id="psign-dropzone">
             <div class="dropzone-icon">✍</div>
-            <div class="dropzone-title">Drop a PDF file here to sign</div>
-            <div class="dropzone-sub">or click to choose a .pdf file from your device</div>
+            <div class="dropzone-title">Drop a PDF document here to sign</div>
+            <div class="dropzone-sub">or click to browse a .pdf file</div>
             <input type="file" id="psign-input" accept="application/pdf" hidden />
           </div>
           <div class="msg-bar" id="psign-msg"></div>
         </div>
-
-        <div id="psign-workspace" style="display:none;">
-          <div class="card">
-            <div class="card-header">
-              <span>1. Digital Signature Stamp (Exact Format)</span>
-              <span class="badge badge-green">Auto-Saved</span>
-            </div>
-            <div class="controls-grid" style="margin-bottom:12px;">
-              <div class="field">
-                <label for="psign-mode">Signature Mode</label>
-                <select id="psign-mode">
-                  <option value="stamp" selected>Text Stamp (Exact Format)</option>
-                  <option value="draw">Draw / Upload Image</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="psign-stamp-name">Signer Name (Line 2)</label>
-                <input type="text" id="psign-stamp-name" class="input" value="BIPIN KUMAR SINGH" />
-              </div>
-              <div class="field">
-                <label for="psign-stamp-date">Date (DD-MM-YYYY)</label>
-                <input type="text" id="psign-stamp-date" class="input" />
-              </div>
-              <div class="field">
-                <label for="psign-ink">Ink Color</label>
-                <input type="color" id="psign-ink" class="input" value="#000000" style="height:40px; padding:4px;" />
-              </div>
-              <div class="field">
-                <label for="psign-size">Stamp Width (px)</label>
-                <input type="number" id="psign-size" class="input" min="100" max="600" value="245" />
-              </div>
-              <div class="field">
-                <label for="psign-align">Bottom Position</label>
-                <select id="psign-align">
-                  <option value="left">Bottom Left</option>
-                  <option value="center">Bottom Center</option>
-                  <option value="right" selected>Bottom Right</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="psign-margin-b">Bottom Margin: <span id="psign-mb-val">34</span>px</label>
-                <input type="range" id="psign-margin-b" min="8" max="140" value="34" />
-              </div>
-              <div class="field">
-                <label for="psign-shift-up">Shift Page Up: <span id="psign-shift-val">28</span>px</label>
-                <input type="range" id="psign-shift-up" min="0" max="200" value="28" />
-              </div>
-              <div class="field">
-                <label for="psign-pad-l">Left Margin: <span id="psign-pl-val">0</span>px</label>
-                <input type="range" id="psign-pad-l" min="0" max="120" value="0" />
-              </div>
-              <div class="field">
-                <label for="psign-pad-r">Right Margin: <span id="psign-pr-val">0</span>px</label>
-                <input type="range" id="psign-pad-r" min="0" max="120" value="0" />
-              </div>
-              <div class="field">
-                <label for="psign-shift-x">Sign Shift Left: <span id="psign-sx-val">46</span>px</label>
-                <input type="range" id="psign-shift-x" min="0" max="300" value="46" />
-              </div>
-              <div class="field">
-                <label for="psign-char-space">Char Spacing: <span id="psign-cs-val">0</span>px</label>
-                <input type="range" id="psign-char-space" min="-1" max="4" step="0.1" value="0" />
-              </div>
-            </div>
-            <div id="psign-pad-wrap" style="display:none; border:2px dashed var(--border-strong); border-radius:var(--radius-md); background:#FFFFFF; padding:8px; text-align:center;">
-              <canvas id="psign-pad" width="520" height="140" style="max-width:100%; height:auto; touch-action:none; cursor:crosshair; display:block; margin:0 auto;"></canvas>
-              <div class="btn-row" style="margin-top:8px; justify-content:center;">
-                <button type="button" class="btn btn-sm" id="psign-clear-pad">Clear Pad</button>
-                <label class="btn btn-sm" style="cursor:pointer;">Upload Sign Image<input type="file" id="psign-img-input" accept="image/*" hidden /></label>
-              </div>
-            </div>
-            <div class="btn-row" style="margin-top:12px; justify-content:center;">
-              <button type="button" class="btn btn-primary" id="psign-apply-all-btn">✨ Paste on All Pages (1-Click)</button>
+        <div class="card" id="psign-workspace" style="display:none;">
+          <div class="card-header">
+            <span>2. Live Preview (Applied to Every Page)</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm" id="psign-prev-btn">‹ Prev</button>
+              <span id="psign-page-ind" style="font-family:var(--font-mono); font-size:12px;">1 / 1</span>
+              <button type="button" class="btn btn-sm" id="psign-next-btn">Next ›</button>
+              <button type="button" class="btn btn-sm btn-danger" id="psign-remove-sig">Remove Sign</button>
             </div>
           </div>
-
-          <div class="card">
-            <div class="card-header">
-              <span>2. Live Preview (Applied to Every Page)</span>
-              <div class="btn-row">
-                <button type="button" class="btn btn-sm" id="psign-prev-btn">‹ Prev</button>
-                <span id="psign-page-ind" style="font-family:var(--font-mono); font-size:12px; font-weight:600;">1 / 1</span>
-                <button type="button" class="btn btn-sm" id="psign-next-btn">Next ›</button>
-                <button type="button" class="btn btn-sm btn-danger" id="psign-remove-sig">Remove Sign</button>
-              </div>
-            </div>
-            <div style="overflow:auto; max-height:640px; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface-soft); padding:0; text-align:center;">
-              <canvas id="psign-canvas" style="background:#FFFFFF; box-shadow:var(--shadow-md); display:block; width:100%; max-width:100%; height:auto; margin:0;"></canvas>
-            </div>
-            <div class="msg-bar" id="psign-edit-msg"></div>
+          <div style="overflow:auto; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface-soft); padding:12px; text-align:center;">
+            <canvas id="psign-canvas" style="background:#fff; box-shadow:var(--shadow-md); max-width:100%; height:auto;"></canvas>
           </div>
+          <div class="msg-bar" id="psign-edit-msg"></div>
         </div>
-
         <div class="btn-row" style="justify-content:center;">
           <button class="btn" id="psign-clear-btn" disabled type="button">Close PDF</button>
           <button class="btn btn-success" id="psign-save-btn" disabled type="button">Download Signed PDF (All Pages)</button>
@@ -936,226 +931,755 @@
       <!-- 17: ID / AADHAAR TO A4 PDF -->
       <section id="panel-idprint" class="tool-panel">
         <div class="panel-header">
-          <div>
-            <h2 class="panel-title">ID / Aadhaar to A4 PDF</h2>
-            <p class="panel-subtitle">Upload front &amp; back (or multiple) WhatsApp photos, auto-trim borders, and print on one A4 page.</p>
-          </div>
-          <span class="badge" id="idp-count">0 images</span>
+          <div><h2 class="panel-title">ID / Aadhaar to A4 PDF</h2><p class="panel-subtitle">Combine Front &amp; Back WhatsApp ID photos on one printable A4 sheet with auto-crop.</p></div>
+          <span class="badge" id="idp-count">0 image(s)</span>
         </div>
-
         <div class="card">
           <div class="dropzone" id="idp-dropzone">
-            <div id="idp-empty-prompt">
-              <div class="dropzone-icon">🪪</div>
-              <div class="dropzone-title">Drop Aadhaar / ID Front &amp; Back photos here</div>
-              <div class="dropzone-sub">or click to select 1, 2, or multiple images</div>
-            </div>
+            <div id="idp-empty-prompt"><div class="dropzone-icon">🪪</div><div class="dropzone-title">Drop Aadhaar / PAN / ID photos here</div><div class="dropzone-sub">Select Front &amp; Back (or multiple photos) together</div></div>
             <input type="file" id="idp-input" accept="image/*" multiple hidden />
             <div id="idp-list" class="thumb-grid" style="display:none; text-align:left;"></div>
           </div>
           <div class="msg-bar" id="idp-msg"></div>
         </div>
-
         <div class="card">
-          <div class="card-header">
-            <span>Print Layout &amp; Auto-Crop Settings</span>
-            <span class="badge badge-green">A4 Printable</span>
-          </div>
           <div class="controls-grid" style="margin-bottom:0;">
-            <div class="field">
-              <label for="idp-layout">Page Layout</label>
-              <select id="idp-layout">
-                <option value="top-bottom" selected>Top &amp; Bottom (Classic)</option>
-                <option value="side-by-side">Side by Side (2 Columns)</option>
-                <option value="grid-2x2">Grid (2×2 / Multi Card)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="idp-card-size">Card Print Size</label>
-              <select id="idp-card-size">
-                <option value="cr80" selected>Standard ID (85.6 × 54 mm)</option>
-                <option value="large">Large Readable (115 × 72 mm)</option>
-                <option value="full">Auto Fit Page</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="idp-enhance">Image Cleanup</label>
-              <select id="idp-enhance">
-                <option value="auto" selected>Auto Bright &amp; Crisp</option>
-                <option value="bw">Clean B&amp;W Print</option>
-                <option value="none">Original Photo</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="idp-autocrop">Auto-Crop Borders</label>
-              <select id="idp-autocrop">
-                <option value="on" selected>On (Smart Trim)</option>
-                <option value="off">Off (Full Photo)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="idp-gap">Gap Between Cards (mm)</label>
-              <input type="number" id="idp-gap" class="input" min="2" max="40" value="10" />
-            </div>
-            <div class="field">
-              <label for="idp-filename">Output Filename</label>
-              <input type="text" id="idp-filename" class="input" value="aadhaar-print-a4" />
-            </div>
+            <div class="field"><label for="idp-layout">A4 Layout</label><select id="idp-layout"><option value="top-bottom" selected>Top &amp; Bottom</option><option value="side-by-side">Side by Side</option><option value="grid-2x2">2×2 Grid</option></select></div>
+            <div class="field"><label for="idp-card-size">Card Print Size</label><select id="idp-card-size"><option value="cr80" selected>Standard ID (85.6 × 54 mm)</option><option value="large">Large (115 × 72 mm)</option><option value="full">Fit Page Width</option></select></div>
+            <div class="field"><label for="idp-autocrop">Auto-Crop Card</label><select id="idp-autocrop"><option value="on" selected>On (Auto Trim Extra BG)</option><option value="off">Off (Keep Full Photo)</option></select></div>
+            <div class="field"><label for="idp-enhance">Scan Cleanup</label><select id="idp-enhance"><option value="none">Original</option><option value="auto" selected>Auto Bright &amp; Crisp</option><option value="bw">Clean B&amp;W Print</option></select></div>
+            <div class="field"><label for="idp-gap">Gap (mm)</label><input type="number" id="idp-gap" class="input" min="2" max="40" value="10" /></div>
+            <div class="field"><label for="idp-filename">Output Filename</label><input type="text" id="idp-filename" class="input" value="aadhaar-print-a4" /></div>
           </div>
+          <label style="display:inline-flex; align-items:center; gap:8px; margin-top:12px; font-size:13px; font-weight:600; cursor:pointer;"><input type="checkbox" id="idp-border" checked /> Show dashed cut border</label>
         </div>
-
         <div class="card">
-          <div class="card-header">
-            <span>A4 Live Print Preview</span>
-            <label style="font-size:12px; font-weight:600; color:var(--text-muted); display:flex; align-items:center; gap:6px; cursor:pointer;">
-              <input type="checkbox" id="idp-border" checked /> Print Cut Border
-            </label>
-          </div>
-          <div class="preview-box" style="background:#E2E8F0; min-height:300px; padding:18px;">
-            <canvas id="idp-preview-canvas" style="background:#FFFFFF; box-shadow:var(--shadow-md); max-width:100%; max-height:460px; height:auto; display:none;"></canvas>
-            <span id="idp-preview-empty" class="empty-state">Upload your ID / Aadhaar photos to preview the A4 print sheet.</span>
+          <div class="card-header"><span>Live A4 Print Preview</span></div>
+          <div class="preview-box" style="background:#E2E8F0; min-height:280px;">
+            <canvas id="idp-preview-canvas" style="display:none; background:#fff; box-shadow:var(--shadow-md); max-height:520px; width:auto;"></canvas>
+            <span id="idp-preview-empty" class="empty-state">Upload Front &amp; Back ID photos to preview your A4 sheet.</span>
           </div>
         </div>
-
         <div class="btn-row" style="justify-content:center;">
           <button class="btn" id="idp-clear-btn" disabled type="button">Clear All</button>
-          <button class="btn btn-success" id="idp-print-btn" disabled type="button">🖨️ Print A4 Directly</button>
-          <button class="btn btn-primary" id="idp-download-btn" disabled type="button">Download Printable A4 PDF</button>
-        </div>
-      </section>
-
-      <!-- ABOUT US PANEL -->
-      <section id="panel-about" class="tool-panel">
-        <div class="panel-header">
-          <div>
-            <h2 class="panel-title">About Us</h2>
-            <p class="panel-subtitle">Learn more about dailytools and our privacy-first mission.</p>
-          </div>
-        </div>
-        <div class="card">
-          <p style="margin-bottom:12px;"><strong>dailytools</strong> is a free, fast, and privacy-focused collection of PDF and image utilities designed to run directly inside your web browser. Built by <strong>Aman Gupta</strong>, the goal is to make everyday document tasks—merging, compressing, editing, signing, and converting—simple without requiring software installations or server uploads.</p>
-          <p>Because every tool processes files locally using modern browser technologies, your personal documents never leave your device.</p>
-        </div>
-      </section>
-
-      <!-- CONTACT US PANEL -->
-      <section id="panel-contact" class="tool-panel">
-        <div class="panel-header">
-          <div>
-            <h2 class="panel-title">Contact Us</h2>
-            <p class="panel-subtitle">Have feedback, a bug report, or a tool suggestion? Send us a message.</p>
-          </div>
-        </div>
-        <div class="card">
-          <form id="contact-form">
-            <div class="controls-grid">
-              <div class="field"><label for="ct-name">Your Name</label><input type="text" id="ct-name" class="input" required placeholder="Enter your name" /></div>
-              <div class="field"><label for="ct-email">Email Address</label><input type="email" id="ct-email" class="input" required placeholder="you@example.com" /></div>
-            </div>
-            <div class="field" style="margin-bottom:14px;">
-              <label for="ct-msg">Message</label>
-              <textarea id="ct-msg" class="input" rows="4" required placeholder="Write your message here..."></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary">Send Message</button>
-            <div class="msg-bar" id="ct-status"></div>
-          </form>
-        </div>
-      </section>
-
-      <!-- PRIVACY POLICY PANEL -->
-      <section id="panel-privacy" class="tool-panel">
-        <div class="panel-header">
-          <div><h2 class="panel-title">Privacy Policy</h2><p class="panel-subtitle">How dailytools handles your data and cookies.</p></div>
-        </div>
-        <div class="card">
-          <p style="margin-bottom:10px;"><strong>Local File Processing:</strong> All PDF and image operations in dailytools happen strictly on your device inside the browser. We do not upload, store, or view your files on any server.</p>
-          <p style="margin-bottom:10px;"><strong>Local Storage &amp; Cookies:</strong> We use browser localStorage only to remember preferences such as light/dark mode and your optional saved signature for Sign PDF.</p>
-          <p><strong>Advertising:</strong> Third-party vendors, including Google, may use cookies to serve ads based on a user's prior visits to this website or other websites.</p>
-        </div>
-      </section>
-
-      <!-- TERMS OF SERVICE PANEL -->
-      <section id="panel-terms" class="tool-panel">
-        <div class="panel-header">
-          <div><h2 class="panel-title">Terms of Service</h2><p class="panel-subtitle">Simple rules for using dailytools.</p></div>
-        </div>
-        <div class="card">
-          <p style="margin-bottom:10px;"><strong>Free Usage:</strong> All tools on dailytools are provided free of charge on an "as-is" basis for personal and professional use.</p>
-          <p><strong>Backups:</strong> While our tools are built for reliability, please always keep a backup copy of important original documents before editing or compressing them.</p>
+          <button class="btn btn-primary" id="idp-print-btn" disabled type="button">🖨️ Print A4 Directly</button>
+          <button class="btn btn-success" id="idp-download-btn" disabled type="button">Download Printable A4 PDF</button>
         </div>
       </section>
     </div>
   </main>
 
   <footer class="footer">
-    <div class="footer-grid">
-      <div class="footer-col">
-        <h4>dailytools</h4>
-        <p style="font-size:13px; color:var(--text-muted);">Free, fast, and private PDF &amp; image tools that run right in your browser.</p>
-      </div>
-      <div class="footer-col">
-        <h4>Popular Tools</h4>
-        <button class="footer-link" data-open="pdfmerge" type="button">Merge PDF</button>
-        <button class="footer-link" data-open="pdfcompress" type="button">Compress PDF</button>
-        <button class="footer-link" data-open="bgremove" type="button">Remove Background</button>
-      </div>
-      <div class="footer-col">
-        <h4>Company &amp; Legal</h4>
-        <button class="footer-link" data-open="about" type="button">About Us</button>
-        <button class="footer-link" data-open="contact" type="button">Contact Us</button>
-        <button class="footer-link" data-open="privacy" type="button">Privacy Policy</button>
-        <button class="footer-link" data-open="terms" type="button">Terms of Service</button>
-      </div>
-    </div>
     <div class="footer-bottom">
-      <div><strong>dailytools</strong> © 2026 — Free PDF &amp; image tools.</div>
-      <div style="font-weight:800; color:var(--text);">Built by Aman Gupta</div>
+      <span>dailytools © 2026 — Free PDF &amp; image tools.</span>
+      <span>Built by Aman Gupta</span>
     </div>
   </footer>
 
   <script>
+    // Configure PDF.js worker
     if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
     const homeView = document.getElementById('home-view');
     const workspaceView = document.getElementById('workspace-view');
 
-    function showProgress(id, pct, label) {
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const k = 1024, sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return (bytes / Math.pow(k, i)).toFixed(i ? 1 : 0) + ' ' + sizes[i];
+    }
+
+    function showMsg(id, text, isError = false) {
       const el = document.getElementById(id);
       if (!el) return;
-      el.innerHTML = `<div class="upload-progress-track"><div class="upload-progress-fill" style="width:${pct}%"></div></div><div class="upload-progress-text"><span>${label || 'Processing...'}</span><span>${pct}%</span></div>`;
+      el.textContent = text;
       el.classList.add('show');
-      if (pct >= 100) setTimeout(() => el.classList.remove('show'), 900);
+      el.classList.toggle('error', !!isError);
+    }
+
+    function hideMsg(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('show', 'error');
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = rej;
+        r.readAsDataURL(file);
+      });
+    }
+
+    function loadImage(src) {
+      return new Promise((res, rej) => {
+        const img = new Image();
+        img.onload = () => res(img);
+        img.onerror = rej;
+        img.src = src;
+      });
+    }
+
+    function canvasToBlob(canvas, type = 'image/jpeg', q = 0.92) {
+      return new Promise(res => canvas.toBlob(res, type, q));
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function wireDropzone(zoneId, inputId, onFiles) {
+      const zone = document.getElementById(zoneId);
+      const input = document.getElementById(inputId);
+      if (!zone || !input) return;
+
+      // Helper to check if the dropzone already has an uploaded preview
+      function hasUploadedContent() {
+        const empty = zone.querySelector('[id$="-empty-prompt"]');
+        if (empty) return empty.style.display === 'none';
+        return zone.dataset.hasFiles === '1';
+      }
+
+      // Create a compact "+" button shown only after a file is uploaded
+      let addBtn = zone.querySelector('.dz-add-more-btn');
+      if (!addBtn) {
+        addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'dz-add-more-btn';
+        addBtn.title = 'Add / Upload more';
+        addBtn.textContent = '+';
+        addBtn.style.display = 'none';
+        addBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          input.click();
+        });
+        zone.appendChild(addBtn);
+      }
+
+      function syncAddButton() {
+        const uploaded = hasUploadedContent();
+        addBtn.style.display = uploaded ? 'inline-flex' : 'none';
+        zone.style.cursor = uploaded ? 'default' : 'pointer';
+      }
+
+      // Watch for preview/empty state changes automatically
+      const observer = new MutationObserver(syncAddButton);
+      observer.observe(zone, { attributes: true, subtree: true, attributeFilter: ['style'] });
+
+      zone.addEventListener('click', e => {
+        if (e.target.closest('button, input, select, label, a')) return;
+        if (hasUploadedContent()) return; // After upload, only the "+" button triggers upload
+        input.click();
+      });
+      input.addEventListener('change', async () => {
+        if (input.files && input.files.length) {
+          zone.dataset.hasFiles = '1';
+          try { await onFiles(Array.from(input.files)); }
+          catch (err) { console.error('Upload error:', err); }
+          syncAddButton();
+        }
+        input.value = '';
+      });
+      ['dragenter', 'dragover'].forEach(ev => zone.addEventListener(ev, e => {
+        e.preventDefault();
+        zone.classList.add('dragover');
+      }));
+      ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, e => {
+        e.preventDefault();
+        zone.classList.remove('dragover');
+      }));
+      zone.addEventListener('drop', async e => {
+        if (e.dataTransfer && e.dataTransfer.files.length) {
+          zone.dataset.hasFiles = '1';
+          try { await onFiles(Array.from(e.dataTransfer.files)); }
+          catch (err) { console.error('Drop error:', err); }
+          syncAddButton();
+        }
+      });
     }
 
     function resetAllTools() {
+      document.querySelectorAll('.dropzone').forEach(z => {
+        delete z.dataset.hasFiles;
+        const ab = z.querySelector('.dz-add-more-btn');
+        if (ab) ab.style.display = 'none';
+        z.style.cursor = 'pointer';
+      });
+      document.querySelectorAll('.msg-bar').forEach(m => m.classList.remove('show', 'error'));
       [
-        'j2p-clear-btn', 'p2j-clear-btn', 'pm-clear-btn', 'cmp-clear-btn',
-        'bgr-clear-btn', 'prmv-clear-btn', 'porg-clear-btn', 'pcmp-clear-btn',
+        'j2p-clear-btn', 'p2j-clear-btn', 'pm-clear-btn', 'pcmp-clear-btn',
+        'cmp-clear-btn', 'bgr-clear-btn', 'prmv-clear-btn', 'porg-clear-btn',
         'punl-clear-btn', 'pr-clear-btn', 'pe-clear-btn', 'pspl-clear-btn',
         'icv-clear-btn', 'pmeta-clear-btn', 'psign-clear-btn', 'idp-clear-btn'
       ].forEach(id => {
         const btn = document.getElementById(id);
         if (btn && !btn.disabled) btn.click();
       });
-      document.querySelectorAll('input[type="file"]').forEach(inp => { inp.value = ''; });
-      if (typeof scanState !== 'undefined') {
-        scanState.img = null;
-        scanState.rotation = 0;
-        const sc = document.getElementById('scan-canvas');
-        const se = document.getElementById('scan-empty');
-        if (sc) sc.style.display = 'none';
-        if (se) se.style.display = 'block';
-        const sj = document.getElementById('scan-dl-jpg-btn');
-        const sp = document.getElementById('scan-dl-pdf-btn');
-        if (sj) sj.disabled = true;
-        if (sp) sp.disabled = true;
-      }
-      document.querySelectorAll('.msg-bar').forEach(m => m.classList.remove('show'));
-      document.querySelectorAll('.upload-progress').forEach(p => p.classList.remove('show'));
     }
+
+    async function renderPdfThumbnails(arrayBuffer, listId, emptyId, maxPages = 12) {
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
+      const list = document.getElementById(listId);
+      const empty = document.getElementById(emptyId);
+      if (empty) empty.style.display = 'none';
+      if (list) {
+        list.style.display = 'grid';
+        list.style.visibility = 'visible';
+        list.style.opacity = '1';
+        list.innerHTML = '';
+        const limit = Math.min(pdf.numPages, maxPages);
+        for (let i = 1; i <= limit; i++) {
+          const page = await pdf.getPage(i);
+          const vp = page.getViewport({ scale: 0.45 });
+          const c = document.createElement('canvas');
+          c.width = vp.width;
+          c.height = vp.height;
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          const card = document.createElement('div');
+          card.className = 'thumb-card';
+          card.innerHTML = `<div class="thumb-img-wrap"><span class="thumb-index">Page ${i}</span><img src="${c.toDataURL('image/jpeg', 0.8)}" alt="Page ${i}" /></div>`;
+          list.appendChild(card);
+        }
+      }
+      return pdf;
+    }
+
+    // 01: Image to PDF
+    const j2pItems = [];
+    wireDropzone('j2p-dropzone', 'j2p-input', async files => {
+      for (const f of files) {
+        if (!f.type.startsWith('image/')) continue;
+        const url = await readFileAsDataURL(f);
+        const img = await loadImage(url);
+        j2pItems.push({ name: f.name, url, img });
+      }
+      const list = document.getElementById('j2p-list');
+      document.getElementById('j2p-count').textContent = `${j2pItems.length} images`;
+      document.getElementById('j2p-clear-btn').disabled = !j2pItems.length;
+      document.getElementById('j2p-generate-btn').disabled = !j2pItems.length;
+      if (j2pItems.length) {
+        document.getElementById('j2p-empty-prompt').style.display = 'none';
+        list.style.display = 'grid';
+        list.innerHTML = j2pItems.map((it, i) => `<div class="thumb-card"><div class="thumb-img-wrap"><span class="thumb-index">${i + 1}</span><img src="${it.url}" alt="${it.name}" /></div><div class="thumb-meta"><span class="thumb-name">${it.name}</span></div></div>`).join('');
+        showMsg('j2p-msg', `${j2pItems.length} image(s) ready!`);
+      }
+    });
+    document.getElementById('j2p-clear-btn').addEventListener('click', () => {
+      j2pItems.length = 0;
+      document.getElementById('j2p-list').style.display = 'none';
+      document.getElementById('j2p-list').innerHTML = '';
+      document.getElementById('j2p-empty-prompt').style.display = 'block';
+      document.getElementById('j2p-count').textContent = '0 images';
+      document.getElementById('j2p-clear-btn').disabled = true;
+      document.getElementById('j2p-generate-btn').disabled = true;
+      hideMsg('j2p-msg');
+    });
+    document.getElementById('j2p-generate-btn').addEventListener('click', () => {
+      if (!j2pItems.length || !window.jspdf) return;
+      const { jsPDF } = window.jspdf;
+      const orient = document.getElementById('j2p-orient').value;
+      const size = document.getElementById('j2p-size').value;
+      const margin = +document.getElementById('j2p-margin').value || 0;
+      const doc = new jsPDF({ orientation: orient, unit: 'mm', format: size === 'fit' ? 'a4' : size });
+      const pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
+      j2pItems.forEach((it, i) => {
+        if (i > 0) doc.addPage();
+        const aw = pw - margin * 2, ah = ph - margin * 2;
+        const r = Math.min(aw / it.img.naturalWidth, ah / it.img.naturalHeight);
+        const dw = it.img.naturalWidth * r, dh = it.img.naturalHeight * r;
+        doc.addImage(it.url, 'JPEG', (pw - dw) / 2, (ph - dh) / 2, dw, dh);
+      });
+      doc.save((document.getElementById('j2p-filename').value.trim() || 'dailytools-document') + '.pdf');
+      showMsg('j2p-msg', 'PDF downloaded!');
+    });
+
+    // 02: PDF to JPG
+    let p2jPdf = null;
+    wireDropzone('p2j-dropzone', 'p2j-input', async files => {
+      const f = files[0]; if (!f) return;
+      p2jPdf = await renderPdfThumbnails(await f.arrayBuffer(), 'p2j-pages', 'p2j-empty-prompt', 20);
+      document.getElementById('p2j-count').textContent = `${p2jPdf.numPages} pages`;
+      document.getElementById('p2j-clear-btn').disabled = false;
+      document.getElementById('p2j-download-all-btn').disabled = false;
+      showMsg('p2j-msg', `Loaded ${f.name} (${p2jPdf.numPages} pages)`);
+    });
+    document.getElementById('p2j-clear-btn').addEventListener('click', () => {
+      p2jPdf = null;
+      document.getElementById('p2j-pages').style.display = 'none';
+      document.getElementById('p2j-pages').innerHTML = '';
+      document.getElementById('p2j-empty-prompt').style.display = 'block';
+      document.getElementById('p2j-count').textContent = '0 pages';
+      document.getElementById('p2j-clear-btn').disabled = true;
+      document.getElementById('p2j-download-all-btn').disabled = true;
+      hideMsg('p2j-msg');
+    });
+    document.getElementById('p2j-download-all-btn').addEventListener('click', async () => {
+      if (!p2jPdf) return;
+      const scale = +document.getElementById('p2j-scale').value || 2;
+      const q = +document.getElementById('p2j-jpg-q').value || 0.92;
+      for (let i = 1; i <= p2jPdf.numPages; i++) {
+        const page = await p2jPdf.getPage(i);
+        const vp = page.getViewport({ scale });
+        const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        triggerDownload(await canvasToBlob(c, 'image/jpeg', q), `page-${i}.jpg`);
+      }
+      showMsg('p2j-msg', 'All pages downloaded as JPG!');
+    });
+
+    // 03: Merge PDF
+    const pmFiles = [];
+    let pmMergedBytes = null;
+    wireDropzone('pm-dropzone', 'pm-input', async files => {
+      for (const f of files) {
+        if (f.type !== 'application/pdf') continue;
+        const bytes = await f.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
+        let thumbUrl = '';
+        try {
+          const page = await pdf.getPage(1);
+          const vp = page.getViewport({ scale: 0.4 });
+          const c = document.createElement('canvas');
+          c.width = vp.width;
+          c.height = vp.height;
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          thumbUrl = c.toDataURL('image/jpeg', 0.8);
+        } catch (err) {
+          console.error('Thumbnail error', err);
+        }
+        pmFiles.push({ name: f.name, bytes, pages: pdf.numPages, thumbUrl });
+      }
+      const totalPages = pmFiles.reduce((s, f) => s + f.pages, 0);
+      document.getElementById('pm-total').textContent = `${pmFiles.length} files · ${totalPages} pages`;
+      document.getElementById('pm-clear-btn').disabled = !pmFiles.length;
+      document.getElementById('pm-merge-btn').disabled = pmFiles.length < 2;
+      const list = document.getElementById('pm-list');
+      if (pmFiles.length) {
+        document.getElementById('pm-empty-prompt').style.display = 'none';
+        list.style.display = 'grid';
+        list.innerHTML = pmFiles.map((f, i) => `
+          <div class="thumb-card">
+            <div class="thumb-img-wrap">
+              <span class="thumb-index">${i + 1}</span>
+              ${f.thumbUrl ? `<img src="${f.thumbUrl}" alt="${f.name}" />` : `<span class="badge">${f.pages} pages</span>`}
+            </div>
+            <div class="thumb-meta">
+              <span class="thumb-name">${f.name}</span>
+              <span class="badge">${f.pages} pages</span>
+            </div>
+          </div>`).join('');
+        showMsg('pm-msg', `${pmFiles.length} PDF file(s) ready to merge.`);
+      }
+    });
+    document.getElementById('pm-clear-btn').addEventListener('click', () => {
+      pmFiles.length = 0; pmMergedBytes = null;
+      document.getElementById('pm-list').style.display = 'none';
+      document.getElementById('pm-list').innerHTML = '';
+      document.getElementById('pm-empty-prompt').style.display = 'block';
+      document.getElementById('pm-result-card').style.display = 'none';
+      document.getElementById('pm-total').textContent = '0 files · 0 pages';
+      document.getElementById('pm-clear-btn').disabled = true;
+      document.getElementById('pm-merge-btn').disabled = true;
+      hideMsg('pm-msg');
+    });
+    document.getElementById('pm-merge-btn').addEventListener('click', async () => {
+      if (pmFiles.length < 2) return;
+      const out = await PDFLib.PDFDocument.create();
+      for (const f of pmFiles) {
+        const src = await PDFLib.PDFDocument.load(f.bytes.slice(0), { ignoreEncryption: true });
+        const copied = await out.copyPages(src, src.getPageIndices());
+        copied.forEach(p => out.addPage(p));
+      }
+      pmMergedBytes = await out.save();
+      document.getElementById('pm-result-card').style.display = 'block';
+      document.getElementById('pm-result-badge').textContent = formatBytes(pmMergedBytes.byteLength);
+      showMsg('pm-msg', 'Merged successfully! Download below.');
+    });
+    document.getElementById('pm-download-btn').addEventListener('click', () => {
+      if (!pmMergedBytes) return;
+      triggerDownload(new Blob([pmMergedBytes], { type: 'application/pdf' }), (document.getElementById('pm-filename').value.trim() || 'dailytools-combined') + '.pdf');
+    });
+
+    // 04: Compress PDF
+    let pcmpBytes = null, pcmpPdf = null;
+    wireDropzone('pcmp-dropzone', 'pcmp-input', async files => {
+      const f = files[0]; if (!f) return;
+      pcmpBytes = await f.arrayBuffer();
+      pcmpPdf = await renderPdfThumbnails(pcmpBytes, 'pcmp-preview', 'pcmp-empty-prompt', 1);
+      document.getElementById('pcmp-pagecount').textContent = `${pcmpPdf.numPages} pages`;
+      document.getElementById('pcmp-clear-btn').disabled = false;
+      document.getElementById('pcmp-run-btn').disabled = false;
+      showMsg('pcmp-msg', `Loaded ${f.name} (${formatBytes(f.size)})`);
+    });
+    document.getElementById('pcmp-clear-btn').addEventListener('click', () => {
+      pcmpBytes = null; pcmpPdf = null;
+      document.getElementById('pcmp-preview').style.display = 'none';
+      document.getElementById('pcmp-preview').innerHTML = '';
+      document.getElementById('pcmp-empty-prompt').style.display = 'block';
+      document.getElementById('pcmp-pagecount').textContent = '0 pages';
+      document.getElementById('pcmp-clear-btn').disabled = true;
+      document.getElementById('pcmp-run-btn').disabled = true;
+      hideMsg('pcmp-msg');
+    });
+    document.getElementById('pcmp-run-btn').addEventListener('click', async () => {
+      if (!pcmpPdf || !window.jspdf) return;
+      const { jsPDF } = window.jspdf;
+      const q = +document.getElementById('pcmp-level').value || 0.72;
+      const scale = +document.getElementById('pcmp-scale').value || 1.4;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      for (let i = 1; i <= pcmpPdf.numPages; i++) {
+        const page = await pcmpPdf.getPage(i);
+        const vp = page.getViewport({ scale });
+        const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        if (i > 1) doc.addPage();
+        doc.addImage(c.toDataURL('image/jpeg', q), 'JPEG', 0, 0, 595.28, 841.89);
+      }
+      doc.save('dailytools-compressed.pdf');
+      showMsg('pcmp-msg', 'Compressed PDF downloaded!');
+    });
+
+    wireDropzone('scan-dropzone', 'scan-input', async files => {
+      const f = files[0]; if (!f) return;
+      const url = await readFileAsDataURL(f);
+      const img = await loadImage(url);
+      const sc = document.getElementById('scan-canvas');
+      sc.width = img.naturalWidth; sc.height = img.naturalHeight;
+      sc.getContext('2d').drawImage(img, 0, 0);
+      sc.style.display = 'block';
+      document.getElementById('scan-empty').style.display = 'none';
+      document.getElementById('scan-dl-jpg-btn').disabled = false;
+      document.getElementById('scan-dl-pdf-btn').disabled = false;
+    });
+
+    // 06: Image Compressor
+    let cmpOrigUrl = null, cmpBlob = null;
+    wireDropzone('cmp-dropzone', 'cmp-input', async files => {
+      const f = files[0]; if (!f) return;
+      cmpOrigUrl = await readFileAsDataURL(f);
+      document.getElementById('cmp-empty-prompt').style.display = 'none';
+      document.getElementById('cmp-compare').style.display = 'grid';
+      document.getElementById('cmp-orig-img').src = cmpOrigUrl;
+      document.getElementById('cmp-orig-size').textContent = formatBytes(f.size);
+      document.getElementById('cmp-clear-btn').disabled = false;
+      document.getElementById('cmp-run-btn').disabled = false;
+      showMsg('cmp-msg', `Loaded ${f.name}`);
+    });
+    document.getElementById('cmp-run-btn').addEventListener('click', async () => {
+      if (!cmpOrigUrl) return;
+      const img = await loadImage(cmpOrigUrl);
+      const targetBytes = (+document.getElementById('cmp-kb').value || 50) * 1024;
+      const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0);
+      let lo = 0.05, hi = 0.95, best = null;
+      for (let i = 0; i < 6; i++) {
+        const mid = (lo + hi) / 2;
+        const b = await canvasToBlob(c, 'image/jpeg', mid);
+        best = b;
+        if (b.size > targetBytes) hi = mid; else lo = mid;
+      }
+      cmpBlob = best;
+      document.getElementById('cmp-new-img').src = URL.createObjectURL(cmpBlob);
+      document.getElementById('cmp-new-size').textContent = formatBytes(cmpBlob.size);
+      document.getElementById('cmp-dl-btn').disabled = false;
+      showMsg('cmp-msg', `Compressed to ${formatBytes(cmpBlob.size)}!`);
+    });
+    document.getElementById('cmp-dl-btn').addEventListener('click', () => {
+      if (cmpBlob) triggerDownload(cmpBlob, (document.getElementById('cmp-filename').value.trim() || 'dailytools-compressed') + '.jpg');
+    });
+    document.getElementById('cmp-clear-btn').addEventListener('click', () => {
+      cmpOrigUrl = null; cmpBlob = null;
+      document.getElementById('cmp-compare').style.display = 'none';
+      document.getElementById('cmp-empty-prompt').style.display = 'block';
+      document.getElementById('cmp-clear-btn').disabled = true;
+      document.getElementById('cmp-run-btn').disabled = true;
+      document.getElementById('cmp-dl-btn').disabled = true;
+      hideMsg('cmp-msg');
+    });
+
+    // 07: Remove Background
+    let bgrOrigUrl = null, bgrBlob = null;
+    wireDropzone('bgr-dropzone', 'bgr-input', async files => {
+      const f = files[0]; if (!f) return;
+      bgrOrigUrl = await readFileAsDataURL(f);
+      document.getElementById('bgr-empty-prompt').style.display = 'none';
+      document.getElementById('bgr-compare').style.display = 'grid';
+      document.getElementById('bgr-orig-img').src = bgrOrigUrl;
+      document.getElementById('bgr-orig-size').textContent = formatBytes(f.size);
+      document.getElementById('bgr-clear-btn').disabled = false;
+      document.getElementById('bgr-run-btn').disabled = false;
+      showMsg('bgr-msg', `Loaded ${f.name}`);
+    });
+    document.getElementById('bgr-run-btn').addEventListener('click', async () => {
+      if (!bgrOrigUrl) return;
+      const img = await loadImage(bgrOrigUrl);
+      const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+      bgrBlob = await canvasToBlob(c, 'image/png', 1);
+      document.getElementById('bgr-out-img').src = URL.createObjectURL(bgrBlob);
+      document.getElementById('bgr-out-size').textContent = formatBytes(bgrBlob.size);
+      document.getElementById('bgr-dl-btn').disabled = false;
+      showMsg('bgr-msg', 'Ready to download PNG.');
+    });
+    document.getElementById('bgr-dl-btn').addEventListener('click', () => {
+      if (bgrBlob) triggerDownload(bgrBlob, (document.getElementById('bgr-filename').value.trim() || 'dailytools-nobg') + '.png');
+    });
+    document.getElementById('bgr-clear-btn').addEventListener('click', () => {
+      bgrOrigUrl = null; bgrBlob = null;
+      document.getElementById('bgr-compare').style.display = 'none';
+      document.getElementById('bgr-empty-prompt').style.display = 'block';
+      document.getElementById('bgr-clear-btn').disabled = true;
+      document.getElementById('bgr-run-btn').disabled = true;
+      document.getElementById('bgr-dl-btn').disabled = true;
+      hideMsg('bgr-msg');
+    });
+
+    wireDropzone('prmv-dropzone', 'prmv-input', async files => {
+      const f = files[0]; if (!f) return;
+      const bytes = await f.arrayBuffer();
+      const pdf = await renderPdfThumbnails(bytes, 'prmv-list', 'prmv-empty-prompt', 20);
+      const selectedPages = new Set();
+      const list = document.getElementById('prmv-list');
+      const rangeInput = document.getElementById('prmv-range');
+      if (list) {
+        list.querySelectorAll('.thumb-card').forEach((card, idx) => {
+          const pageNum = idx + 1;
+          card.style.cursor = 'pointer';
+          card.style.webkitTapHighlightColor = 'transparent';
+          card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (selectedPages.has(pageNum)) {
+              selectedPages.delete(pageNum);
+              card.classList.remove('prmv-selected');
+            } else {
+              selectedPages.add(pageNum);
+              card.classList.add('prmv-selected');
+            }
+            if (rangeInput) {
+              rangeInput.value = Array.from(selectedPages).sort((a, b) => a - b).join(', ');
+            }
+          });
+        });
+      }
+      document.getElementById('prmv-pagecount').textContent = `${pdf.numPages} pages`;
+      document.getElementById('prmv-clear-btn').disabled = false;
+      document.getElementById('prmv-save-btn').disabled = false;
+      showMsg('prmv-msg', `Loaded ${f.name} (${pdf.numPages} pages). Tap pages to mark for removal.`);
+    });
+    document.getElementById('prmv-clear-btn').addEventListener('click', () => {
+      document.getElementById('prmv-list').style.display = 'none';
+      document.getElementById('prmv-list').innerHTML = '';
+      document.getElementById('prmv-empty-prompt').style.display = 'block';
+      document.getElementById('prmv-range').value = '';
+      document.getElementById('prmv-pagecount').textContent = '0 pages';
+      document.getElementById('prmv-clear-btn').disabled = true;
+      document.getElementById('prmv-save-btn').disabled = true;
+      hideMsg('prmv-msg');
+    });
+
+    wireDropzone('porg-dropzone', 'porg-input', async files => {
+      const f = files[0]; if (!f) return;
+      const bytes = await f.arrayBuffer();
+      const pdf = await renderPdfThumbnails(bytes, 'porg-list', 'porg-empty-prompt', 20);
+      const list = document.getElementById('porg-list');
+      let selectedCard = null;
+      let draggedCard = null;
+      if (list) {
+        list.querySelectorAll('.thumb-card').forEach(card => {
+          card.style.cursor = 'pointer';
+          card.style.webkitTapHighlightColor = 'transparent';
+          card.setAttribute('draggable', 'true');
+
+          // Desktop drag-and-drop reordering
+          card.addEventListener('dragstart', e => {
+            draggedCard = card;
+            card.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+          });
+          card.addEventListener('dragend', () => {
+            card.classList.remove('dragging');
+            list.querySelectorAll('.thumb-card').forEach(c => c.classList.remove('drag-over'));
+            draggedCard = null;
+          });
+          card.addEventListener('dragover', e => {
+            e.preventDefault();
+            if (draggedCard && draggedCard !== card) card.classList.add('drag-over');
+          });
+          card.addEventListener('dragleave', () => {
+            card.classList.remove('drag-over');
+          });
+          card.addEventListener('drop', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            card.classList.remove('drag-over');
+            if (draggedCard && draggedCard !== card) {
+              const all = Array.from(list.children);
+              const fromIdx = all.indexOf(draggedCard);
+              const toIdx = all.indexOf(card);
+              if (fromIdx < toIdx) list.insertBefore(draggedCard, card.nextSibling);
+              else list.insertBefore(draggedCard, card);
+              showMsg('porg-msg', 'Pages reordered!');
+            }
+          });
+
+          // Mobile touch drag-and-drop reordering
+          card.style.touchAction = 'none';
+          let touchStartX = 0, touchStartY = 0, touchMoved = false;
+          card.addEventListener('touchstart', e => {
+            if (e.touches.length !== 1) return;
+            draggedCard = card;
+            touchMoved = false;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            card.classList.add('dragging');
+          }, { passive: true });
+          card.addEventListener('touchmove', e => {
+            if (!draggedCard || draggedCard !== card || e.touches.length !== 1) return;
+            const t = e.touches[0];
+            if (Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY) > 8) {
+              touchMoved = true;
+            }
+            if (!touchMoved) return;
+            e.preventDefault();
+            list.querySelectorAll('.thumb-card').forEach(c => c.classList.remove('drag-over'));
+            const el = document.elementFromPoint(t.clientX, t.clientY);
+            const target = el ? el.closest('.thumb-card') : null;
+            if (target && target !== draggedCard && target.parentElement === list) {
+              target.classList.add('drag-over');
+            }
+          }, { passive: false });
+          card.addEventListener('touchend', e => {
+            if (!draggedCard || draggedCard !== card) return;
+            card.classList.remove('dragging');
+            list.querySelectorAll('.thumb-card').forEach(c => c.classList.remove('drag-over'));
+            if (touchMoved && e.changedTouches.length) {
+              const t = e.changedTouches[0];
+              const el = document.elementFromPoint(t.clientX, t.clientY);
+              const target = el ? el.closest('.thumb-card') : null;
+              if (target && target !== draggedCard && target.parentElement === list) {
+                const all = Array.from(list.children);
+                const fromIdx = all.indexOf(draggedCard);
+                const toIdx = all.indexOf(target);
+                if (fromIdx < toIdx) list.insertBefore(draggedCard, target.nextSibling);
+                else list.insertBefore(draggedCard, target);
+                showMsg('porg-msg', 'Pages reordered!');
+              }
+            }
+            draggedCard = null;
+          });
+
+          // Mobile & desktop click/tap to swap
+          card.addEventListener('click', e => {
+            e.stopPropagation();
+            if (!selectedCard) {
+              selectedCard = card;
+              card.style.outline = '2px solid var(--primary)';
+              showMsg('porg-msg', 'Ab dusre page par tap/click karein swap karne ke liye.');
+            } else if (selectedCard === card) {
+              selectedCard.style.outline = '';
+              selectedCard = null;
+              showMsg('porg-msg', `Loaded ${f.name} (${pdf.numPages} pages). Drag or tap 2 pages to reorder.`);
+            } else {
+              const parent = list;
+              const temp = document.createElement('span');
+              parent.insertBefore(temp, selectedCard);
+              parent.insertBefore(selectedCard, card);
+              parent.insertBefore(card, temp);
+              temp.remove();
+              selectedCard.style.outline = '';
+              selectedCard = null;
+              showMsg('porg-msg', 'Pages swap ho gaye!');
+            }
+          });
+        });
+      }
+      document.getElementById('porg-pagecount').textContent = `${pdf.numPages} pages`;
+      document.getElementById('porg-clear-btn').disabled = false;
+      document.getElementById('porg-save-btn').disabled = false;
+      showMsg('porg-msg', `Loaded ${f.name} (${pdf.numPages} pages). Drag or tap 2 pages to reorder.`);
+    });
+    document.getElementById('porg-clear-btn').addEventListener('click', () => {
+      document.getElementById('porg-list').style.display = 'none';
+      document.getElementById('porg-list').innerHTML = '';
+      document.getElementById('porg-empty-prompt').style.display = 'block';
+      document.getElementById('porg-pagecount').textContent = '0 pages';
+      document.getElementById('porg-clear-btn').disabled = true;
+      document.getElementById('porg-save-btn').disabled = true;
+      hideMsg('porg-msg');
+    });
+
+    wireDropzone('punl-dropzone', 'punl-input', async files => {
+      const f = files[0]; if (!f) return;
+      document.getElementById('punl-clear-btn').disabled = false;
+      document.getElementById('punl-save-btn').disabled = false;
+      showMsg('punl-msg', `Loaded ${f.name} (${formatBytes(f.size)})`);
+    });
+    document.getElementById('punl-clear-btn').addEventListener('click', () => {
+      document.getElementById('punl-pass').value = '';
+      document.getElementById('punl-clear-btn').disabled = true;
+      document.getElementById('punl-save-btn').disabled = true;
+      hideMsg('punl-msg');
+    });
+
+    wireDropzone('pr-dropzone', 'pr-input', async files => {
+      const f = files[0]; if (!f) return;
+      const bytes = await f.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
+      document.getElementById('pr-pagecount').textContent = `${pdf.numPages} pages`;
+      document.getElementById('pr-clear-btn').disabled = false;
+      document.getElementById('pr-save-btn').disabled = false;
+      showMsg('pr-msg', `Loaded ${f.name} (${pdf.numPages} pages)`);
+    });
+    document.getElementById('pr-clear-btn').addEventListener('click', () => {
+      document.getElementById('pr-pagecount').textContent = '0 pages';
+      document.getElementById('pr-clear-btn').disabled = true;
+      document.getElementById('pr-save-btn').disabled = true;
+      hideMsg('pr-msg');
+    });
+
+    wireDropzone('pe-dropzone', 'pe-input', async files => {
+      const f = files[0]; if (!f) return;
+      document.getElementById('pe-clear-btn').disabled = false;
+      document.getElementById('pe-save-btn').disabled = false;
+      showMsg('pe-msg', `Loaded ${f.name} (${formatBytes(f.size)})`);
+    });
+    document.getElementById('pe-clear-btn').addEventListener('click', () => {
+      document.getElementById('pe-clear-btn').disabled = true;
+      document.getElementById('pe-save-btn').disabled = true;
+      hideMsg('pe-msg');
+    });
+
+    wireDropzone('pspl-dropzone', 'pspl-input', async files => {
+      const f = files[0]; if (!f) return;
+      const bytes = await f.arrayBuffer();
+      const pdf = await renderPdfThumbnails(bytes, 'pspl-list', 'pspl-empty-prompt', 20);
+      document.getElementById('pspl-pagecount').textContent = `${pdf.numPages} pages`;
+      document.getElementById('pspl-clear-btn').disabled = false;
+      document.getElementById('pspl-extract-btn').disabled = false;
+      document.getElementById('pspl-all-btn').disabled = false;
+      showMsg('pspl-msg', `Loaded ${f.name} (${pdf.numPages} pages)`);
+    });
+    document.getElementById('pspl-clear-btn').addEventListener('click', () => {
+      document.getElementById('pspl-list').style.display = 'none';
+      document.getElementById('pspl-list').innerHTML = '';
+      document.getElementById('pspl-empty-prompt').style.display = 'block';
+      document.getElementById('pspl-range').value = '';
+      document.getElementById('pspl-pagecount').textContent = '0 pages';
+      document.getElementById('pspl-clear-btn').disabled = true;
+      document.getElementById('pspl-extract-btn').disabled = true;
+      document.getElementById('pspl-all-btn').disabled = true;
+      hideMsg('pspl-msg');
+    });
 
     function openTool(toolId) {
       resetAllTools();
@@ -1202,706 +1726,166 @@
         openTool('pdfsign');
       }
     });
-    document.getElementById('pspl-clear-btn').addEventListener('click', () => { psplBytes = null; psplCount = 0; document.getElementById('pspl-list').style.display = 'none'; document.getElementById('pspl-empty-prompt').style.display = 'block'; document.getElementById('pspl-pagecount').textContent = '0 pages'; document.getElementById('pspl-clear-btn').disabled = true; document.getElementById('pspl-extract-btn').disabled = true; document.getElementById('pspl-all-btn').disabled = true; });
 
-    // 14: Image Converter
-    let icvImg = null;
-    wireDropzone('icv-dropzone', 'icv-input', async files => {
-      const f = files[0]; if (!f) return; const url = await readFileAsDataURL(f); icvImg = await loadImage(url);
-      document.getElementById('icv-empty-prompt').style.display = 'none'; document.getElementById('icv-preview-wrap').style.display = 'block';
-      document.getElementById('icv-preview-img').src = url; document.getElementById('icv-info').textContent = `${f.name} · ${formatBytes(f.size)}`;
-      document.getElementById('icv-clear-btn').disabled = false; document.getElementById('icv-dl-btn').disabled = false;
-    });
-    document.getElementById('icv-quality').addEventListener('input', e => document.getElementById('icv-q-val').textContent = `${e.target.value}%`);
-    document.getElementById('icv-dl-btn').addEventListener('click', async () => {
-      if (!icvImg) return;
-      const mime = document.getElementById('icv-format').value, ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
-      const c = document.createElement('canvas'); c.width = icvImg.naturalWidth; c.height = icvImg.naturalHeight;
-      const ctx = c.getContext('2d'); if (mime === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); }
-      ctx.drawImage(icvImg, 0, 0);
-      triggerDownload(await canvasToBlob(c, mime, (+document.getElementById('icv-quality').value || 92) / 100), (document.getElementById('icv-filename').value.trim() || 'dailytools-converted') + '.' + ext);
-    });
-    document.getElementById('icv-clear-btn').addEventListener('click', () => { icvImg = null; document.getElementById('icv-preview-wrap').style.display = 'none'; document.getElementById('icv-empty-prompt').style.display = 'block'; document.getElementById('icv-clear-btn').disabled = true; document.getElementById('icv-dl-btn').disabled = true; });
-
-    // 15: Remove PDF Metadata
-    let pmetaBytes = null;
-    wireDropzone('pmeta-dropzone', 'pmeta-input', async files => {
-      const f = files[0]; if (!f) return; pmetaBytes = await f.arrayBuffer();
-      const doc = await PDFLib.PDFDocument.load(pmetaBytes, { ignoreEncryption: true });
-      const meta = [{ l: 'Title', v: doc.getTitle() || '—' }, { l: 'Author', v: doc.getAuthor() || '—' }, { l: 'Creator', v: doc.getCreator() || '—' }, { l: 'Producer', v: doc.getProducer() || '—' }];
-      document.getElementById('pmeta-empty-prompt').style.display = 'none'; document.getElementById('pmeta-info-wrap').style.display = 'block';
-      document.getElementById('pmeta-stats').innerHTML = meta.map(m => `<div class="stat-cell"><div class="stat-label">${m.l}</div><div class="stat-val">${m.v}</div></div>`).join('');
-      document.getElementById('pmeta-badge').textContent = `${doc.getPageCount()} pages`;
-      document.getElementById('pmeta-clear-btn').disabled = false; document.getElementById('pmeta-save-btn').disabled = false;
-    });
-    document.getElementById('pmeta-save-btn').addEventListener('click', async () => {
-      if (!pmetaBytes) return;
-      const doc = await PDFLib.PDFDocument.load(pmetaBytes, { ignoreEncryption: true });
-      doc.setTitle(''); doc.setAuthor(''); doc.setSubject(''); doc.setKeywords([]); doc.setCreator(''); doc.setProducer('');
-      triggerDownload(new Blob([await doc.save()], { type: 'application/pdf' }), (document.getElementById('pmeta-filename').value.trim() || 'dailytools-clean') + '.pdf');
-    });
-    document.getElementById('pmeta-clear-btn').addEventListener('click', () => { pmetaBytes = null; document.getElementById('pmeta-info-wrap').style.display = 'none'; document.getElementById('pmeta-empty-prompt').style.display = 'block'; document.getElementById('pmeta-badge').textContent = 'No file'; document.getElementById('pmeta-clear-btn').disabled = true; document.getElementById('pmeta-save-btn').disabled = true; });
-
-    // 16: Sign PDF
-    const psignState = {
-      pdf: null,
-      rawBytes: null,
-      name: 'document',
-      pageNum: 1,
-      total: 0,
-      scale: 1.8,
-      sigImg: null,
-      mode: 'stamp',
-      appliedAll: true,
-      baseCanvas: document.createElement('canvas')
-    };
-    const psignPad = document.getElementById('psign-pad');
-    const psignPadCtx = psignPad.getContext('2d');
-    const psignCanvas = document.getElementById('psign-canvas');
-    const psignCtx = psignCanvas.getContext('2d');
-    let psignDrawing = false;
-
-    function getTodayDDMMYYYY() {
-      const d = new Date();
-      return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
-    }
-
-    // Init saved signer name + today's date
-    const savedSignerName = localStorage.getItem('dailytools-stamp-name') || 'BIPIN KUMAR SINGH';
-    document.getElementById('psign-stamp-name').value = savedSignerName;
-    document.getElementById('psign-stamp-date').value = getTodayDDMMYYYY();
-
-    function updateStampPreview() {
-      const name = document.getElementById('psign-stamp-name').value.trim() || 'BIPIN KUMAR SINGH';
-      const date = document.getElementById('psign-stamp-date').value.trim() || getTodayDDMMYYYY();
-      const ink = document.getElementById('psign-ink').value || '#0F172A';
-      const cs = +document.getElementById('psign-char-space').value || 0;
-      localStorage.setItem('dailytools-stamp-name', name);
-      const prevName = document.getElementById('psign-prev-name');
-      const prevDate = document.getElementById('psign-prev-date');
-      const wrap = document.getElementById('psign-stamp-wrap');
-      if (prevName) prevName.textContent = name;
-      if (prevDate) prevDate.textContent = date;
-      if (wrap) {
-        wrap.style.color = ink;
-        wrap.style.letterSpacing = `${cs}px`;
-      }
-      drawPsignCanvas();
-    }
-
-    function measureTrackedText(ctx, text, spacing) {
-      if (!spacing) return ctx.measureText(text).width;
-      let w = 0;
-      for (let i = 0; i < text.length; i++) {
-        w += ctx.measureText(text[i]).width;
-        if (i < text.length - 1) w += spacing;
-      }
-      return w;
-    }
-
-    function drawTrackedText(ctx, text, x, y, spacing) {
-      if (!spacing) {
-        ctx.fillText(text, x, y);
-        return;
-      }
-      let curX = x;
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        ctx.fillText(ch, curX, y);
-        curX += ctx.measureText(ch).width + spacing;
-      }
-    }
-
-    // Render exact 4-line digital signature stamp matching the user's screenshot
-    function drawStampOnCtx(ctx, canvasWidth, canvasHeight) {
-      const name = document.getElementById('psign-stamp-name').value.trim() || 'BIPIN KUMAR SINGH';
-      const date = document.getElementById('psign-stamp-date').value.trim() || getTodayDDMMYYYY();
-      const ink = document.getElementById('psign-ink').value || '#000000';
-      const targetW = +document.getElementById('psign-size').value || 240;
-      const align = document.getElementById('psign-align').value || 'right';
-      const mb = +document.getElementById('psign-margin-b').value || 20;
-      const mx = 0;
-      const shiftX = +document.getElementById('psign-shift-x').value || 0;
-      const charSpace = +document.getElementById('psign-char-space').value || 0;
-
-      const fontSize = Math.max(10, Math.round(targetW / 18.2));
-      const lineHeight = Math.round(fontSize * 1.08);
-      const totalH = lineHeight * 4;
-      const iconSize = Math.round(totalH * 0.86);
-      const iconGap = Math.round(fontSize * 0.28);
-
-      ctx.save();
-      ctx.font = `400 ${fontSize}px Arial, Helvetica, sans-serif`;
-      const l3Text = ' I attest to the accuracy of this document.';
-      const maxTextW = Math.max(
-        measureTrackedText(ctx, 'This document is digitally signed by-', charSpace),
-        measureTrackedText(ctx, name, charSpace),
-        measureTrackedText(ctx, l3Text, charSpace),
-        measureTrackedText(ctx, date, charSpace)
-      );
-      const blockW = iconSize + iconGap + maxTextW;
-
-      let x = mx;
-      if (align === 'right') x = canvasWidth - blockW - mx - shiftX;
-      else if (align === 'center') x = (canvasWidth - blockW) / 2 - shiftX;
-      else x = mx + shiftX;
-      const startY = canvasHeight - totalH - mb;
-
-      // 1. Solid green circle with bold white checkmark on the LEFT
-      const r = iconSize / 2;
-      const cx = x + r;
-      const cy = startY + totalH / 2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = '#159B0A';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(cx - r * 0.46, cy + r * 0.02);
-      ctx.lineTo(cx - r * 0.12, cy + r * 0.36);
-      ctx.lineTo(cx + r * 0.48, cy - r * 0.32);
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = Math.max(2.4, r * 0.26);
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.stroke();
-
-      // 2. 4-line left-aligned regular text block on the RIGHT
-      const textX = x + iconSize + iconGap;
-      ctx.fillStyle = ink;
-      ctx.textBaseline = 'top';
-      ctx.textAlign = 'left';
-      ctx.font = `400 ${fontSize}px Arial, Helvetica, sans-serif`;
-      drawTrackedText(ctx, 'This document is digitally signed by-', textX, startY, charSpace);
-      drawTrackedText(ctx, name, textX, startY + lineHeight, charSpace);
-      drawTrackedText(ctx, l3Text, textX, startY + lineHeight * 2, charSpace);
-      drawTrackedText(ctx, date, textX, startY + lineHeight * 3, charSpace);
-
-      ctx.restore();
-    }
-
-    document.getElementById('psign-mode').addEventListener('change', e => {
-      psignState.mode = e.target.value;
-      const stampWrap = document.getElementById('psign-stamp-wrap');
-      if (stampWrap) stampWrap.style.display = psignState.mode === 'stamp' ? 'block' : 'none';
-      document.getElementById('psign-pad-wrap').style.display = psignState.mode === 'draw' ? 'block' : 'none';
-      drawPsignCanvas();
-    });
-    ['psign-stamp-name', 'psign-stamp-date', 'psign-ink'].forEach(id => {
-      document.getElementById(id).addEventListener('input', updateStampPreview);
-    });
-    updateStampPreview();
-
-    // Load previously saved signature from localStorage if available
-    (function loadSavedSig() {
-      const saved = localStorage.getItem('dailytools-saved-sig');
-      if (saved) {
-        loadImage(saved).then(img => {
-          psignState.sigImg = img;
-          psignPadCtx.clearRect(0, 0, psignPad.width, psignPad.height);
-          const ratio = Math.min(psignPad.width / img.naturalWidth, psignPad.height / img.naturalHeight);
-          const dw = img.naturalWidth * ratio, dh = img.naturalHeight * ratio;
-          psignPadCtx.drawImage(img, (psignPad.width - dw) / 2, (psignPad.height - dh) / 2, dw, dh);
-        }).catch(() => {});
-      }
-    })();
-
-    function getPsignCoords(canvasWidth, canvasHeight, sigImg) {
-      const w = +document.getElementById('psign-size').value || 150;
-      const h = (sigImg.naturalHeight / Math.max(1, sigImg.naturalWidth)) * w;
-      const align = document.getElementById('psign-align').value || 'right';
-      const mb = +document.getElementById('psign-margin-b').value || 28;
-      const mx = 0;
-      const shiftX = +document.getElementById('psign-shift-x').value || 0;
-      let x = canvasWidth - w - mx - shiftX;
-      if (align === 'left') x = mx + shiftX;
-      else if (align === 'center') x = (canvasWidth - w) / 2 - shiftX;
-      const y = canvasHeight - h - mb;
-      return { x, y, w, h };
-    }
-
-    function getPadCoords(e) {
-      const r = psignPad.getBoundingClientRect();
-      const cx = e.touches ? e.touches[0].clientX : e.clientX;
-      const cy = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: (cx - r.left) * (psignPad.width / r.width), y: (cy - r.top) * (psignPad.height / r.height) };
-    }
-    function startPad(e) {
-      e.preventDefault();
-      psignDrawing = true;
-      const { x, y } = getPadCoords(e);
-      psignPadCtx.strokeStyle = document.getElementById('psign-ink').value || '#0F172A';
-      psignPadCtx.lineWidth = 3;
-      psignPadCtx.lineCap = 'round';
-      psignPadCtx.lineJoin = 'round';
-      psignPadCtx.beginPath();
-      psignPadCtx.moveTo(x, y);
-    }
-    function movePad(e) {
-      if (!psignDrawing) return;
-      e.preventDefault();
-      const { x, y } = getPadCoords(e);
-      psignPadCtx.lineTo(x, y);
-      psignPadCtx.stroke();
-    }
-    function endPad() {
-      if (!psignDrawing) return;
-      psignDrawing = false;
-      const dataUrl = psignPad.toDataURL('image/png');
-      localStorage.setItem('dailytools-saved-sig', dataUrl);
-      loadImage(dataUrl).then(img => {
-        psignState.sigImg = img;
-        psignState.appliedAll = true;
-        drawPsignCanvas();
-        showMsg('psign-edit-msg', 'Signature saved & applied to ALL pages! Preview below.');
-      });
-    }
-    psignPad.addEventListener('mousedown', startPad);
-    psignPad.addEventListener('mousemove', movePad);
-    window.addEventListener('mouseup', endPad);
-    psignPad.addEventListener('touchstart', startPad, { passive: false });
-    psignPad.addEventListener('touchmove', movePad, { passive: false });
-    psignPad.addEventListener('touchend', endPad);
-
-    document.getElementById('psign-clear-pad').addEventListener('click', () => {
-      psignPadCtx.clearRect(0, 0, psignPad.width, psignPad.height);
-      psignState.sigImg = null;
-      psignState.appliedAll = false;
-      localStorage.removeItem('dailytools-saved-sig');
-      drawPsignCanvas();
-      showMsg('psign-edit-msg', 'Signature cleared.');
-    });
-    document.getElementById('psign-img-input').addEventListener('change', async e => {
-      const f = e.target.files[0]; if (!f) return;
-      const url = await readFileAsDataURL(f);
-      localStorage.setItem('dailytools-saved-sig', url);
-      psignState.sigImg = await loadImage(url);
-      psignState.appliedAll = true;
-      psignPadCtx.clearRect(0, 0, psignPad.width, psignPad.height);
-      const ratio = Math.min(psignPad.width / psignState.sigImg.naturalWidth, psignPad.height / psignState.sigImg.naturalHeight);
-      const dw = psignState.sigImg.naturalWidth * ratio, dh = psignState.sigImg.naturalHeight * ratio;
-      psignPadCtx.drawImage(psignState.sigImg, (psignPad.width - dw) / 2, (psignPad.height - dh) / 2, dw, dh);
-      showMsg('psign-edit-msg', 'Signature image saved & applied to ALL pages!');
-      drawPsignCanvas();
-      e.target.value = '';
-    });
-
-    function drawPsignCanvas() {
-      if (!psignState.pdf) return;
-      const shiftUp = +document.getElementById('psign-shift-up').value || 0;
-      const padL = +document.getElementById('psign-pad-l').value || 0;
-      const padR = +document.getElementById('psign-pad-r').value || 0;
-      psignCtx.fillStyle = '#FFFFFF';
-      psignCtx.fillRect(0, 0, psignCanvas.width, psignCanvas.height);
-      // Adjust (fit) the entire page inside the available width/height so nothing gets cropped
-      const availW = Math.max(20, psignCanvas.width - padL - padR);
-      const availH = Math.max(20, psignCanvas.height - shiftUp);
-      psignCtx.drawImage(psignState.baseCanvas, 0, 0, psignCanvas.width, psignCanvas.height, padL, 0, availW, availH);
-      if (psignState.appliedAll) {
-        if (psignState.mode === 'stamp') {
-          drawStampOnCtx(psignCtx, psignCanvas.width, psignCanvas.height);
-        } else if (psignState.sigImg) {
-          const { x, y, w, h } = getPsignCoords(psignCanvas.width, psignCanvas.height, psignState.sigImg);
-          psignCtx.drawImage(psignState.sigImg, x, y, w, h);
-        }
-      }
-    }
-    async function renderPsignPage(num) {
-      if (!psignState.pdf) return;
-      psignState.pageNum = num;
-      const page = await psignState.pdf.getPage(num);
-      const vp = page.getViewport({ scale: psignState.scale });
-      psignState.baseCanvas.width = vp.width; psignState.baseCanvas.height = vp.height;
-      psignCanvas.width = vp.width; psignCanvas.height = vp.height;
-      await page.render({ canvasContext: psignState.baseCanvas.getContext('2d'), viewport: vp }).promise;
-      document.getElementById('psign-page-ind').textContent = `${num} / ${psignState.total}`;
-      document.getElementById('psign-prev-btn').disabled = num <= 1;
-      document.getElementById('psign-next-btn').disabled = num >= psignState.total;
-      drawPsignCanvas();
-    }
-
-    wireDropzone('psign-dropzone', 'psign-input', async files => {
-      const f = files[0]; if (!f) return;
-      psignState.rawBytes = await f.arrayBuffer();
-      psignState.pdf = await pdfjsLib.getDocument({ data: psignState.rawBytes.slice(0) }).promise;
-      psignState.total = psignState.pdf.numPages;
-      psignState.name = f.name.replace(/\.pdf$/i, '') || 'document';
-      psignState.appliedAll = psignState.mode === 'stamp' ? true : !!psignState.sigImg;
-      document.getElementById('psign-upload-card').style.display = 'none';
-      document.getElementById('psign-workspace').style.display = 'block';
-      document.getElementById('psign-page-badge').textContent = `${psignState.total} pages`;
-      document.getElementById('psign-clear-btn').disabled = false;
-      document.getElementById('psign-save-btn').disabled = false;
-      await renderPsignPage(1);
-      if (psignState.appliedAll) {
-        showMsg('psign-edit-msg', 'Digital signature stamp auto-pasted at the bottom of ALL pages!');
-      } else {
-        showMsg('psign-edit-msg', 'Draw or upload your signature above, then click Paste on All Pages.');
-      }
-    });
-
-    document.getElementById('psign-apply-all-btn').addEventListener('click', () => {
-      if (psignState.mode === 'draw' && !psignState.sigImg) {
-        showMsg('psign-edit-msg', 'Please draw or upload a signature first.', true);
-        return;
-      }
-      psignState.appliedAll = true;
-      drawPsignCanvas();
-      showMsg('psign-edit-msg', `Signature pasted at bottom of all ${psignState.total} page(s)!`);
-    });
-
-    document.getElementById('psign-size').addEventListener('input', e => {
-      drawPsignCanvas();
-    });
-    document.getElementById('psign-align').addEventListener('change', drawPsignCanvas);
-    document.getElementById('psign-margin-b').addEventListener('input', e => {
-      document.getElementById('psign-mb-val').textContent = e.target.value;
-      drawPsignCanvas();
-    });
-    document.getElementById('psign-shift-up').addEventListener('input', e => {
-      document.getElementById('psign-shift-val').textContent = e.target.value;
-      drawPsignCanvas();
-    });
-    document.getElementById('psign-pad-l').addEventListener('input', e => {
-      document.getElementById('psign-pl-val').textContent = e.target.value;
-      drawPsignCanvas();
-    });
-    document.getElementById('psign-pad-r').addEventListener('input', e => {
-      document.getElementById('psign-pr-val').textContent = e.target.value;
-      drawPsignCanvas();
-    });
-    document.getElementById('psign-shift-x').addEventListener('input', e => {
-      document.getElementById('psign-sx-val').textContent = e.target.value;
-      drawPsignCanvas();
-    });
-    document.getElementById('psign-char-space').addEventListener('input', e => {
-      document.getElementById('psign-cs-val').textContent = e.target.value;
-      updateStampPreview();
-    });
-    document.getElementById('psign-prev-btn').addEventListener('click', () => { if (psignState.pageNum > 1) renderPsignPage(psignState.pageNum - 1); });
-    document.getElementById('psign-next-btn').addEventListener('click', () => { if (psignState.pageNum < psignState.total) renderPsignPage(psignState.pageNum + 1); });
-    document.getElementById('psign-clear-btn').addEventListener('click', () => {
-      psignState.pdf = null;
-      psignState.rawBytes = null;
-      document.getElementById('psign-upload-card').style.display = 'block';
-      document.getElementById('psign-workspace').style.display = 'none';
-      document.getElementById('psign-page-badge').textContent = 'No file';
-      document.getElementById('psign-clear-btn').disabled = true;
-      document.getElementById('psign-save-btn').disabled = true;
-      hideMsg('psign-msg'); hideMsg('psign-edit-msg');
-    });
-    document.getElementById('psign-save-btn').addEventListener('click', async () => {
-      if (!psignState.pdf || !psignState.rawBytes) return;
-      const shiftUpPx = +document.getElementById('psign-shift-up').value || 0;
-      const saveBtn = document.getElementById('psign-save-btn');
-      saveBtn.disabled = true;
-      saveBtn.textContent = 'Generating Vector PDF…';
-      try {
-        // Use pdf-lib so text & green checkmark are 100% VECTOR (never pixelate at any zoom)
-        const srcDoc = await PDFLib.PDFDocument.load(psignState.rawBytes.slice(0), { ignoreEncryption: true });
-        const outDoc = await PDFLib.PDFDocument.create();
-        const font = await outDoc.embedFont(PDFLib.StandardFonts.Helvetica);
-
-        const name = document.getElementById('psign-stamp-name').value.trim() || 'BIPIN KUMAR SINGH';
-        const date = document.getElementById('psign-stamp-date').value.trim() || getTodayDDMMYYYY();
-        const inkHex = (document.getElementById('psign-ink').value || '#000000').replace('#', '');
-        const inkR = parseInt(inkHex.substring(0, 2), 16) / 255 || 0;
-        const inkG = parseInt(inkHex.substring(2, 4), 16) / 255 || 0;
-        const inkB = parseInt(inkHex.substring(4, 6), 16) / 255 || 0;
-        const inkColor = PDFLib.rgb(inkR, inkG, inkB);
-        const greenColor = PDFLib.rgb(22 / 255, 163 / 255, 74 / 255);
-
-        const ptPerPreviewPx = 1 / psignState.scale;
-        const shiftUpPt = shiftUpPx * ptPerPreviewPx;
-        const padLPt = (+document.getElementById('psign-pad-l').value || 0) * ptPerPreviewPx;
-        const padRPt = (+document.getElementById('psign-pad-r').value || 0) * ptPerPreviewPx;
-        const targetW = (+document.getElementById('psign-size').value || 240) * ptPerPreviewPx;
-        const align = document.getElementById('psign-align').value || 'right';
-        const mbPt = (+document.getElementById('psign-margin-b').value || 0) * ptPerPreviewPx;
-        const mxPt = 0;
-        const shiftXPt = (+document.getElementById('psign-shift-x').value || 0) * ptPerPreviewPx;
-        const charSpacePt = (+document.getElementById('psign-char-space').value || 0) * ptPerPreviewPx;
-
-        function measurePdfTracked(text, size) {
-          if (!charSpacePt) return font.widthOfTextAtSize(text, size);
-          let w = 0;
-          for (let k = 0; k < text.length; k++) {
-            w += font.widthOfTextAtSize(text[k], size);
-            if (k < text.length - 1) w += charSpacePt;
-          }
-          return w;
-        }
-        function drawPdfTracked(page, text, x, y, size) {
-          if (!charSpacePt) {
-            page.drawText(text, { x, y, size, font, color: inkColor });
-            return;
-          }
-          let curX = x;
-          for (let k = 0; k < text.length; k++) {
-            const ch = text[k];
-            page.drawText(ch, { x: curX, y, size, font, color: inkColor });
-            curX += font.widthOfTextAtSize(ch, size) + charSpacePt;
-          }
-        }
-
-        const srcPages = srcDoc.getPages();
-        const a4W = 595.28; // Standard A4 width in pt
-        const a4H = 841.89; // Standard A4 height in pt
-        for (let i = 0; i < srcPages.length; i++) {
-          const srcPage = srcPages[i];
-          const { width: origW, height: origH } = srcPage.getSize();
-          const newPage = outDoc.addPage([a4W, a4H]);
-          // Fit original PDF to A4 using Left/Right/Bottom adjustments (default 0 left/right)
-          const sigStripH = psignState.appliedAll ? shiftUpPt : 0;
-          const availW = Math.max(10, a4W - padLPt - padRPt);
-          const availH = Math.max(10, a4H - sigStripH);
-          const embeddedPage = await outDoc.embedPage(srcPage);
-          newPage.drawPage(embeddedPage, { x: padLPt, y: sigStripH, width: availW, height: availH });
-
-          // Clean white footer strip at bottom so nothing overlaps
-          if (sigStripH > 0) {
-            newPage.drawRectangle({
-              x: 0,
-              y: 0,
-              width: a4W,
-              height: sigStripH,
-              color: PDFLib.rgb(1, 1, 1)
-            });
-          }
-
-          if (psignState.appliedAll) {
-            if (psignState.mode === 'stamp') {
-              const fontSize = Math.max(5.8, targetW / 18.2);
-              const lineHeight = fontSize * 1.08;
-              const totalH = lineHeight * 4;
-              const iconSize = totalH * 0.86;
-              const iconGap = fontSize * 0.28;
-
-              const l1 = 'This document is digitally signed by-';
-              const l3 = ' I attest to the accuracy of this document.';
-              const maxTextW = Math.max(
-                measurePdfTracked(l1, fontSize),
-                measurePdfTracked(name, fontSize),
-                measurePdfTracked(l3, fontSize),
-                measurePdfTracked(date, fontSize)
-              );
-              const blockW = iconSize + iconGap + maxTextW;
-
-              let x = mxPt + shiftXPt;
-              if (align === 'right') x = a4W - blockW - mxPt - shiftXPt;
-              else if (align === 'center') x = (a4W - blockW) / 2 - shiftXPt;
-              const bottomY = mbPt;
-
-              // 1. High-resolution green circle + white checkmark PNG
-              newPage.drawImage(embeddedTickImg, {
-                x,
-                y: bottomY + (totalH - iconSize) / 2,
-                width: iconSize,
-                height: iconSize
-              });
-
-              // 2. Vector 4-line text (never pixelates at any zoom)
-              const textX = x + iconSize + iconGap;
-              const topBaselineY = bottomY + totalH - fontSize * 0.92;
-              drawPdfTracked(newPage, l1, textX, topBaselineY, fontSize);
-              drawPdfTracked(newPage, name, textX, topBaselineY - lineHeight, fontSize);
-              drawPdfTracked(newPage, l3, textX, topBaselineY - lineHeight * 2, fontSize);
-              drawPdfTracked(newPage, date, textX, topBaselineY - lineHeight * 3, fontSize);
-            } else if (embeddedSigImg) {
-              const w = (+document.getElementById('psign-size').value || 150) * ptPerPreviewPx;
-              const h = (embeddedSigImg.height / Math.max(1, embeddedSigImg.width)) * w;
-              let x = a4W - w - mxPt - shiftXPt;
-              if (align === 'left') x = mxPt + shiftXPt;
-              else if (align === 'center') x = (a4W - w) / 2 - shiftXPt;
-              newPage.drawImage(embeddedSigImg, { x, y: mbPt, width: w, height: h });
-            }
-          }
-        }
-
-        const pdfBytes = await outDoc.save();
-        triggerDownload(new Blob([pdfBytes], { type: 'application/pdf' }), `${psignState.name}-signed.pdf`);
-        showMsg('psign-edit-msg', `Saved Vector PDF: ${psignState.name}-signed.pdf! Text & tick stay 100% sharp at any zoom.`);
-      } catch (err) {
-        showMsg('psign-edit-msg', err.message, true);
-      } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = 'Download Signed PDF (All Pages)';
-      }
-    });
-
-    // 17: ID / Aadhaar to A4 PDF (Auto-Crop + Printable Layout)
+    // 17: ID / Aadhaar to A4 PDF helpers
     const idpItems = [];
 
-    function processIdpImage(img, rotationDeg, autoCrop, enhanceMode) {
-      const rot = ((rotationDeg % 360) + 360) % 360;
-      const swap = rot === 90 || rot === 270;
-      const baseW = img.naturalWidth;
-      const baseH = img.naturalHeight;
-      const raw = document.createElement('canvas');
-      raw.width = swap ? baseH : baseW;
-      raw.height = swap ? baseW : baseH;
-      const rCtx = raw.getContext('2d');
-      rCtx.save();
-      rCtx.translate(raw.width / 2, raw.height / 2);
-      rCtx.rotate((rot * Math.PI) / 180);
-      rCtx.drawImage(img, -baseW / 2, -baseH / 2, baseW, baseH);
-      rCtx.restore();
+    function processIdpImage(img, rot = 0, autoCrop = 'on', enhance = 'auto') {
+      const c = document.createElement('canvas');
+      const isSwapped = (rot === 90 || rot === 270);
+      const sw = isSwapped ? img.naturalHeight : img.naturalWidth;
+      const sh = isSwapped ? img.naturalWidth : img.naturalHeight;
+      c.width = sw;
+      c.height = sh;
+      const ctx = c.getContext('2d');
+      ctx.translate(sw / 2, sh / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
 
-      let sx = 0, sy = 0, sw = raw.width, sh = raw.height;
-      if (autoCrop === 'on') {
-        const probeMax = 320;
-        const pScale = Math.min(1, probeMax / Math.max(raw.width, raw.height));
-        const pw = Math.max(20, Math.round(raw.width * pScale));
-        const ph = Math.max(20, Math.round(raw.height * pScale));
-        const pCanvas = document.createElement('canvas');
-        pCanvas.width = pw; pCanvas.height = ph;
-        const pCtx = pCanvas.getContext('2d');
-        pCtx.drawImage(raw, 0, 0, pw, ph);
-        const data = pCtx.getImageData(0, 0, pw, ph).data;
+      // Center-out smart auto-crop for Aadhaar / PAN / ID cards
+      let finalCanvas = c;
+      if (autoCrop === 'on' && sw > 80 && sh > 80) {
+        const s = Math.min(1, 400 / Math.max(sw, sh));
+        const dw = Math.max(40, Math.round(sw * s));
+        const dh = Math.max(40, Math.round(sh * s));
+        const tmp = document.createElement('canvas');
+        tmp.width = dw; tmp.height = dh;
+        const tctx = tmp.getContext('2d');
+        tctx.drawImage(c, 0, 0, dw, dh);
+        const data = tctx.getImageData(0, 0, dw, dh).data;
 
-        // Classify each pixel as "card-like" (bright white/gray Aadhaar OR blue/cyan PAN/Voter)
-        // vs textured wooden table / dark shadow background.
-        const mask = new Uint8Array(pw * ph);
-        for (let y = 0; y < ph; y++) {
-          for (let x = 0; x < pw; x++) {
-            const idx = (y * pw + x) * 4;
-            const r = data[idx], g = data[idx + 1], b = data[idx + 2];
-            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-            const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
-            const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
-            // White/light neutral paper/card (Aadhaar)
-            const isLightCard = lum > 152 && sat < 0.26;
-            // Blue/cyan card (PAN card)
-            const isBlueCard = b > r + 18 && b > 105 && g > r + 6;
-            // Clear plastic lamination edge around card
-            const isLamination = lum > 125 && Math.abs(r - g) < 18 && Math.abs(g - b) < 22;
-            if (isLightCard || isBlueCard || isLamination) {
-              mask[y * pw + x] = 1;
-            }
+        const lumAt = (x, y) => {
+          const idx = (y * dw + x) * 4;
+          return 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+        };
+        const satAt = (x, y) => {
+          const idx = (y * dw + x) * 4;
+          const mx = Math.max(data[idx], data[idx + 1], data[idx + 2]);
+          const mn = Math.min(data[idx], data[idx + 1], data[idx + 2]);
+          return mx - mn;
+        };
+
+        // Sample average color/luminance from the center (where the card usually sits)
+        let cr = 0, cg = 0, cb = 0, cCount = 0;
+        const x0 = Math.floor(dw * 0.3), x1 = Math.floor(dw * 0.7);
+        const y0 = Math.floor(dh * 0.35), y1 = Math.floor(dh * 0.65);
+        for (let y = y0; y < y1; y += 2) {
+          for (let x = x0; x < x1; x += 2) {
+            const idx = (y * dw + x) * 4;
+            cr += data[idx]; cg += data[idx + 1]; cb += data[idx + 2]; cCount++;
           }
         }
+        cr /= cCount; cg /= cCount; cb /= cCount;
+        const cLum = 0.299 * cr + 0.587 * cg + 0.114 * cb;
 
-        // Compute row & column density of card pixels, ignoring outer 4% edge clutter
-        const rowCnt = new Float32Array(ph);
-        const colCnt = new Float32Array(pw);
-        const xStart = Math.round(pw * 0.04), xEnd = Math.round(pw * 0.96);
-        const yStart = Math.round(ph * 0.04), yEnd = Math.round(ph * 0.96);
-        for (let y = yStart; y < yEnd; y++) {
-          for (let x = xStart; x < xEnd; x++) {
-            if (mask[y * pw + x]) {
-              rowCnt[y]++;
-              colCnt[x]++;
-            }
+        // Check row/col density matching the card (brighter white Aadhaar or saturated blue PAN)
+        const isCardPixel = (x, y) => {
+          const idx = (y * dw + x) * 4;
+          const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+          const dist = Math.hypot(r - cr, g - cg, b - cb);
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          const blueCard = (b > r + 20 && b > 120);
+          return dist < 72 || (lum > cLum - 40 && lum > 135) || (satAt(x, y) > 45 && blueCard);
+        };
+
+        const rowFrac = new Float32Array(dh);
+        for (let y = 0; y < dh; y++) {
+          let hits = 0;
+          for (let x = Math.floor(dw * 0.1); x < Math.floor(dw * 0.9); x += 2) {
+            if (isCardPixel(x, y)) hits++;
           }
+          rowFrac[y] = hits / ((dw * 0.8) / 2);
         }
 
-        // Expand outward from the center of the image to lock strictly onto the main card
-        // so corner papers/cards/hands are completely ignored.
-        const midY = Math.round(ph * 0.5);
-        const rowThresh = (xEnd - xStart) * 0.42;
-        let topY = midY, botY = midY;
-        let miss = 0;
-        for (let y = midY; y >= yStart; y--) {
-          if (rowCnt[y] >= rowThresh) { topY = y; miss = 0; }
-          else if (++miss > 6) break;
+        const midY = Math.floor(dh / 2);
+        let top = 0, bottom = dh - 1;
+        for (let y = midY; y >= 0; y--) {
+          if (rowFrac[y] < 0.28) { top = y; break; }
         }
-        miss = 0;
-        for (let y = midY; y < yEnd; y++) {
-          if (rowCnt[y] >= rowThresh) { botY = y; miss = 0; }
-          else if (++miss > 6) break;
+        for (let y = midY; y < dh; y++) {
+          if (rowFrac[y] < 0.28) { bottom = y; break; }
         }
 
-        // Now measure column density strictly inside [topY, botY]
-        const cardH = Math.max(10, botY - topY);
-        const innerCol = new Float32Array(pw);
-        for (let y = topY; y <= botY; y++) {
-          for (let x = xStart; x < xEnd; x++) {
-            if (mask[y * pw + x]) innerCol[x]++;
+        const colFrac = new Float32Array(dw);
+        for (let x = 0; x < dw; x++) {
+          let hits = 0;
+          for (let y = top; y <= bottom; y += 2) {
+            if (isCardPixel(x, y)) hits++;
           }
-        }
-        const midX = Math.round(pw * 0.5);
-        const colThresh = cardH * 0.48;
-        let leftX = midX, rightX = midX;
-        miss = 0;
-        for (let x = midX; x >= xStart; x--) {
-          if (innerCol[x] >= colThresh) { leftX = x; miss = 0; }
-          else if (++miss > 6) break;
-        }
-        miss = 0;
-        for (let x = midX; x < xEnd; x++) {
-          if (innerCol[x] >= colThresh) { rightX = x; miss = 0; }
-          else if (++miss > 6) break;
+          colFrac[x] = hits / (Math.max(1, bottom - top + 1) / 2);
         }
 
-        const cropW = rightX - leftX + 1;
-        const cropH = botY - topY + 1;
-        if (cropW > pw * 0.30 && cropH > ph * 0.16) {
-          sx = Math.max(0, Math.round(leftX / pScale));
-          sy = Math.max(0, Math.round(topY / pScale));
-          sw = Math.min(raw.width - sx, Math.round(cropW / pScale));
-          sh = Math.min(raw.height - sy, Math.round(cropH / pScale));
+        const midX = Math.floor(dw / 2);
+        let left = 0, right = dw - 1;
+        for (let x = midX; x >= 0; x--) {
+          if (colFrac[x] < 0.28) { left = x; break; }
+        }
+        for (let x = midX; x < dw; x++) {
+          if (colFrac[x] < 0.28) { right = x; break; }
+        }
+
+        const pad = 4;
+        top = Math.max(0, top - pad);
+        bottom = Math.min(dh - 1, bottom + pad);
+        left = Math.max(0, left - pad);
+        right = Math.min(dw - 1, right + pad);
+
+        const cw = right - left + 1;
+        const ch = bottom - top + 1;
+        // Only apply crop if it found a meaningful card region
+        if (cw > dw * 0.25 && ch > dh * 0.18 && (cw < dw * 0.96 || ch < dh * 0.96)) {
+          const sx = Math.floor((left / dw) * sw);
+          const sy = Math.floor((top / dh) * sh);
+          const cropW = Math.min(sw - sx, Math.floor((cw / dw) * sw));
+          const cropH = Math.min(sh - sy, Math.floor((ch / dh) * sh));
+          const cropped = document.createElement('canvas');
+          cropped.width = cropW;
+          cropped.height = cropH;
+          cropped.getContext('2d').drawImage(c, sx, sy, cropW, cropH, 0, 0, cropW, cropH);
+          finalCanvas = cropped;
         }
       }
 
-      const out = document.createElement('canvas');
-      out.width = Math.max(1, sw);
-      out.height = Math.max(1, sh);
-      const oCtx = out.getContext('2d');
-      oCtx.drawImage(raw, sx, sy, sw, sh, 0, 0, out.width, out.height);
-
-      if (enhanceMode !== 'none') {
-        const imgData = oCtx.getImageData(0, 0, out.width, out.height);
-        const d = imgData.data;
-        const brAdj = enhanceMode === 'auto' ? 14 : 18;
-        const coAdj = enhanceMode === 'auto' ? 28 : 48;
-        const cf = (259 * (coAdj + 255)) / (255 * (259 - coAdj));
-        for (let i = 0; i < d.length; i += 4) {
-          let r = cf * (d[i] + brAdj - 128) + 128;
-          let g = cf * (d[i + 1] + brAdj - 128) + 128;
-          let b = cf * (d[i + 2] + brAdj - 128) + 128;
-          if (enhanceMode === 'bw') {
-            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-            r = g = b = lum > 152 ? 255 : Math.max(0, lum * 0.72);
-          }
-          d[i] = Math.max(0, Math.min(255, r));
-          d[i + 1] = Math.max(0, Math.min(255, g));
-          d[i + 2] = Math.max(0, Math.min(255, b));
-        }
-        oCtx.putImageData(imgData, 0, 0);
+      const fctx = finalCanvas.getContext('2d');
+      if (enhance === 'auto') {
+        fctx.filter = 'contrast(1.12) brightness(1.06)';
+        fctx.drawImage(finalCanvas, 0, 0);
+        fctx.filter = 'none';
+      } else if (enhance === 'bw') {
+        fctx.filter = 'grayscale(1) contrast(1.4) brightness(1.1)';
+        fctx.drawImage(finalCanvas, 0, 0);
+        fctx.filter = 'none';
       }
-      return out;
+      return finalCanvas;
     }
 
-    function getIdpSlotRects(layout, cardSize, gapMm, count) {
-      const a4W = 210, a4H = 297, mX = 12, mY = 14;
+    function getIdpSlotRects(layout, cardSize, gap, count) {
+      const pw = 210, ph = 297, margin = 12;
       let cw = 85.6, ch = 54;
       if (cardSize === 'large') { cw = 115; ch = 72; }
-      else if (cardSize === 'full') {
-        if (layout === 'side-by-side') { cw = (a4W - mX * 2 - gapMm) / 2; ch = cw * 0.63; }
-        else { cw = a4W - mX * 2; ch = Math.min(120, (a4H - mY * 2 - gapMm) / 2); }
-      }
+      else if (cardSize === 'full') { cw = pw - margin * 2; ch = cw * 0.63; }
       const rects = [];
       if (layout === 'side-by-side') {
-        const cols = 2;
-        const totalRowW = cw * cols + gapMm;
-        const startX = (a4W - totalRowW) / 2;
+        const startX = (pw - (cw * 2 + gap)) / 2;
+        const startY = margin + 10;
         for (let i = 0; i < count; i++) {
-          const r = Math.floor(i / cols), c = i % cols;
-          rects.push({ x: startX + c * (cw + gapMm), y: mY + r * (ch + gapMm), w: cw, h: ch });
+          const col = i % 2, row = Math.floor(i / 2);
+          rects.push({ x: Math.max(margin, startX) + col * (cw + gap), y: startY + row * (ch + gap), w: cw, h: ch });
         }
       } else if (layout === 'grid-2x2') {
-        const cols = 2;
-        const gcw = Math.min(cw, (a4W - mX * 2 - gapMm) / 2);
-        const gch = gcw * (ch / cw);
-        const startX = (a4W - (gcw * cols + gapMm)) / 2;
-        for (let i = 0; i < count; i++) {
-          const r = Math.floor(i / cols), c = i % cols;
-          rects.push({ x: startX + c * (gcw + gapMm), y: mY + r * (gch + gapMm), w: gcw, h: gch });
+        const gw = (pw - margin * 2 - gap) / 2;
+        const gh = gw * 0.63;
+        for (let i = 0; i < Math.min(count, 4); i++) {
+          const col = i % 2, row = Math.floor(i / 2);
+          rects.push({ x: margin + col * (gw + gap), y: margin + 10 + row * (gh + gap), w: gw, h: gh });
         }
       } else {
-        const startX = (a4W - cw) / 2;
+        const x = (pw - cw) / 2;
+        let y = margin + 10;
         for (let i = 0; i < count; i++) {
-          rects.push({ x: startX, y: mY + i * (ch + gapMm), w: cw, h: ch });
+          rects.push({ x, y, w: cw, h: ch });
+          y += ch + gap;
         }
       }
       return rects;
@@ -1910,46 +1894,43 @@
     function renderIdpPreview() {
       const canvas = document.getElementById('idp-preview-canvas');
       const empty = document.getElementById('idp-preview-empty');
+      if (!canvas || !empty) return;
       if (!idpItems.length) {
         canvas.style.display = 'none';
         empty.style.display = 'block';
         return;
       }
-      canvas.style.display = 'block';
-      empty.style.display = 'none';
-
-      const pxPerMm = 4;
-      canvas.width = 210 * pxPerMm;
-      canvas.height = 297 * pxPerMm;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
       const layout = document.getElementById('idp-layout').value;
       const cardSize = document.getElementById('idp-card-size').value;
       const autoCrop = document.getElementById('idp-autocrop').value;
       const enhance = document.getElementById('idp-enhance').value;
       const gap = Math.max(2, +document.getElementById('idp-gap').value || 10);
       const drawBorder = document.getElementById('idp-border').checked;
-
+      const scale = 4;
+      canvas.width = 210 * scale;
+      canvas.height = 297 * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       const rects = getIdpSlotRects(layout, cardSize, gap, idpItems.length);
       idpItems.forEach((it, i) => {
         const slot = rects[i];
         if (!slot) return;
         const processed = processIdpImage(it.img, it.rot, autoCrop, enhance);
-        const rx = slot.x * pxPerMm, ry = slot.y * pxPerMm, rw = slot.w * pxPerMm, rh = slot.h * pxPerMm;
-        const ratio = Math.min(rw / processed.width, rh / processed.height);
+        const ratio = Math.min(slot.w / processed.width, slot.h / processed.height);
         const dw = processed.width * ratio, dh = processed.height * ratio;
-        ctx.drawImage(processed, rx + (rw - dw) / 2, ry + (rh - dh) / 2, dw, dh);
+        ctx.drawImage(processed, (slot.x + (slot.w - dw) / 2) * scale, (slot.y + (slot.h - dh) / 2) * scale, dw * scale, dh * scale);
         if (drawBorder) {
           ctx.save();
           ctx.strokeStyle = '#94A3B8';
+          ctx.setLineDash([8, 8]);
           ctx.lineWidth = 2;
-          ctx.setLineDash([8, 6]);
-          ctx.strokeRect(rx, ry, rw, rh);
+          ctx.strokeRect(slot.x * scale, slot.y * scale, slot.w * scale, slot.h * scale);
           ctx.restore();
         }
       });
+      empty.style.display = 'none';
+      canvas.style.display = 'block';
     }
 
     function renderIdpList() {
