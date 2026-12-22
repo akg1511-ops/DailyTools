@@ -339,6 +339,12 @@
       background: var(--surface-soft); padding: 18px; text-align: center;
       color: var(--text-muted); font-size: 12px; margin: 24px 0;
     }
+    .ad-desktop { display: flex; justify-content: center; align-items: center; }
+    .ad-mobile { display: none; justify-content: center; align-items: center; }
+    @media (max-width: 767px) {
+      .ad-desktop { display: none; }
+      .ad-mobile { display: flex; }
+    }
     .info-section { margin-top: 40px; }
     .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
     .faq-item { border-bottom: 1px solid var(--border); padding: 12px 0; }
@@ -424,8 +430,33 @@
         <button class="tool-card" data-open="bgremove" data-cat="image" type="button"><h3>Remove Background</h3><p>Cut out image backgrounds cleanly with transparent PNG or solid color export.</p></button>
       </section>
 
-      <!-- Responsive AdSense Slot Placeholder -->
-      <div class="ad-slot">Advertisement — Responsive AdSense Banner Slot</div>
+      <!-- Responsive Ad Slot -->
+      <div class="ad-slot" style="overflow-x:auto; display:flex; justify-content:center; align-items:center;">
+        <div class="ad-desktop">
+          <script>
+            atOptions = {
+              'key' : '1f3489127b63da6f088e719f285f24d2',
+              'format' : 'iframe',
+              'height' : 90,
+              'width' : 728,
+              'params' : {}
+            };
+          </script>
+          <script data-cfasync="false" src="https://bauval.org/22/1f3489127b63da6f088e719f285f24d2"></script>
+        </div>
+        <div class="ad-mobile">
+          <script>
+            atOptions = {
+              'key' : '8d75d2b3bfd1085b0a87d533a62aa900',
+              'format' : 'iframe',
+              'height' : 250,
+              'width' : 300,
+              'params' : {}
+            };
+          </script>
+          <script data-cfasync="false" src="https://bauval.org/22/8d75d2b3bfd1085b0a87d533a62aa900"></script>
+        </div>
+      </div>
 
       <!-- Why Choose dailytools -->
       <section class="info-section">
@@ -445,6 +476,12 @@
           </div>
         </div>
       </section>
+
+      <!-- Native Ad Slot -->
+      <div class="ad-slot">
+        <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/4fc7a57bcb4d5de9cbbc45cc46ad5164"></script>
+        <div id="container-4fc7a57bcb4d5de9cbbc45cc46ad5164"></div>
+      </div>
 
       <!-- FAQ Section -->
       <section class="info-section">
@@ -987,7 +1024,7 @@
     </div>
     <div class="footer-bottom">
       <span>&copy; 2026 dailytools. All rights reserved.</span>
-      <span>100% Client-Side &middot; Private &amp; Secure</span>
+      <span>Built by Aman Gupta &middot; Private &amp; Secure</span>
     </div>
   </footer>
 
@@ -2136,5 +2173,7 @@
       });
     }
   </script>
+  <!-- Social Bar Ad -->
+  <script data-cfasync="false" src="https://bauval.org/14/af32f02eaafe7ed9d67cc22dc3b2fff9"></script>
 </body>
 </html>
